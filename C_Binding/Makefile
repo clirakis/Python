@@ -14,6 +14,19 @@
 #
 LIBRARY = Ising2D.so
 
+#
+# Compile time resolution.
+#
+INCLUDE =  
+LIBS =
+
+# Rules to make the object files depend on the sources.
+SRC     = 
+SRCCPP  = Ising2D.cpp bindings.cpp
+SRCS    = $(SRC) $(SRCCPP)
+
+HEADERS = 
+
 PYTHON := python3
 PYBIND := $(shell $(PYTHON) -m pybind11 --includes)
 EXT    := $(shell $(PYTHON)-config --extension-suffix)
@@ -45,27 +58,16 @@ OBJS    = $(OBJSC) $(OBJSCPP)
 $(LIBRARY): $(OBJS) $(HEADERS)
 	$(LD) $(LDFLAGS) -o $(LIBRARY) $(OBJS)
 
+
 $(TARGET): $(OBJS) 
 	echo "External Compliation flags were $(EXT_CFLAGS) \n" 
 	$(LD) $(OBJS) $(LDFLAGS) -o $(TARGET)
 
-#
-# Compile time resolution.
-#
-INCLUDE =  
-LIBS =
-
-# Rules to make the object files depend on the sources.
-SRC     = 
-SRCCPP  = Ising2D.cpp bindings.cpp
-SRCS    = $(SRC) $(SRCCPP)
-
-HEADERS = 
-
-
 
 # When we build all, what do we build?
 all:      $(LIBRARY)
+
+
 
 
 clean:
