@@ -1,0 +1,61 @@
+/**
+ ******************************************************************
+ *
+ * Module Name : Array2D.h
+ *
+ * Author/Date : C.B. Lirakis / 25-Nov-26
+ *
+ * Description : 
+ *
+ * Restrictions/Limitations :
+ *
+ * Change Descriptions :
+ *
+ * Classification : Unclassified
+ *
+ * References :
+ *
+ *
+ *******************************************************************
+ */
+#ifndef __ARRAY2D_hh_
+#define __ARRAY2D_hh_
+#include <vector> 
+#include <algorithm>
+#include <stdint.h>
+#include <cstddef>
+
+
+/// Array2D documentation here. 
+class Array2D {
+public:
+    explicit Array2D(std::size_t n) : fN(n), fData(n * n, 1) { }
+
+    inline int8_t& operator()(std::size_t i, std::size_t j)
+    {
+        return fData[i * fN + j];
+    }
+
+    inline const int8_t& operator()(std::size_t i, std::size_t j) const
+    {
+        return fData[i * fN + j];
+    }
+
+    inline size_t size(void) const {return fN;};
+
+    inline void Set(int8_t value) 
+	{
+	    fill(fData.begin(), fData.end(), value);
+	}
+
+    inline int8_t* Data(void) const {return fData;};
+
+private:
+    /**
+     * Size of 2D matrix.
+     */
+    size_t               fN;
+    std::vector <int8_t> fData;
+
+};
+#endif

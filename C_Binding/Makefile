@@ -25,7 +25,7 @@ SRC     =
 SRCCPP  = Ising2D.cpp bindings.cpp
 SRCS    = $(SRC) $(SRCCPP)
 
-HEADERS = 
+HEADERS = Ising2D.hh Array2D.hh
 
 PYTHON := python3
 PYBIND := $(shell $(PYTHON) -m pybind11 --includes)
