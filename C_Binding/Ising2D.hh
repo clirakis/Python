@@ -46,7 +46,7 @@ public:
     /**
      * Put all spins in the ground state (-1)
      */
-    inline void SetAll(uint32_t val=-1) {fSpins->Set(val);};
+    inline void SetAll(int32_t val) {fSpins->Set(val);};
 
     /**
      * Save state, save the state in an intermediate lattice. 

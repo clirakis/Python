@@ -135,11 +135,17 @@ def LocalPerterbation():
     print('plot')
     i2d.PlotInitial()
     i2d.SimpleLoop()
+
+def Tests():
+    i2d = I2D()
+    # Test copy and restore
+    i2d.PlotInitial()
+    i2d.SetAll(-1)
+    i2d.PlotInitial()
+    #i2d.SimpleLoop()
     
 if __name__ == '__main__':
-    #i2d = I2D()
-    #i2d.PlotInitial()
-    #i2d.SimpleLoop()
-    TemperatureLoop()
+    Tests()
+    #TemperatureLoop()
     #DividedEvolution()
     #LocalPerterbation()

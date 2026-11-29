@@ -55,6 +55,16 @@ public:
 	return sum / fData.size();
     };
 
+    Array2D& operator=(const Array2D& rhs)
+	{
+	    if (this != &rhs)
+	    {
+		fN = rhs.fN;
+		fData = rhs.fData;
+	    }
+	    return *this;
+	}
+
 private:
     /**
      * Size of 2D matrix.
