@@ -21,7 +21,7 @@ PYBIND11_MODULE(Ising2D, m) {
 	.def("GetH", &Ising2D::GetH)
 	.def("EnergyPerSpin", &Ising2D::EnergyPerSpin)
 	.def("Reset", &Ising2D::Reset)
-        .def("SetAll", &Ising2D::SetAll)
+        .def("SetAll", &Ising2D::SetAll, py::arg("val") = -1)
 	.def("SaveState", &Ising2D::SaveState)
 	.def("RestoreState", &Ising2D::RestoreState)
 	.def("MetropolisSweep", &Ising2D::MetropolisSweep)

@@ -140,8 +140,14 @@ def Tests():
     i2d = I2D()
     # Test copy and restore
     i2d.PlotInitial()
-    i2d.SetAll(-1)
+    i2d.model.SaveState()
+    print(type(i2d))
+    print([x for x in dir(i2d) if "Set" in x])
+    i2d.model.SetAll(-1)
     i2d.PlotInitial()
+    i2d.model.RestoreState()
+    i2d.PlotInitial()
+    
     #i2d.SimpleLoop()
     
 if __name__ == '__main__':
