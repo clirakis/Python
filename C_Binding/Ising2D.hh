@@ -46,7 +46,7 @@ public:
     /**
      * Put all spins in the ground state (-1)
      */
-    inline void SetAll(uint8_t val=-1) {fSpins->Set(val);};
+    inline void SetAll(uint32_t val=-1) {fSpins->Set(val);};
 
     /**
      * Save state, save the state in an intermediate lattice. 
@@ -62,7 +62,9 @@ public:
 
     double EnergyPerSpin(void);
 
-    void FlipSpin(uint8_t i, uint8_t j);
+    void FlipSpin(size_t i, size_t j);
+
+    inline double Magnetization(void) const {return fSpins->Mean();};
 
     /*
      * Return a physical temperature in K
@@ -71,15 +73,23 @@ public:
     inline double Temperature(void) 
 	{return fJ * 1.0e-3 * kCharge *fT/ kBoltzmann;};
 
-    inline uint8_t Spin(size_t i, size_t j) const {return (*fSpins)(i,j);};
+    inline uint32_t Spin(size_t i, size_t j) const {return (*fSpins)(i,j);};
 
     inline size_t  Size(void) const {return fN;}
 
-    inline int8_t* Data(void) const {return fSpins->Data();};
+    inline const int32_t* Data(void) const {return fSpins->Data();};
+
+    inline void SetH(double val) {fh=val;};
+    inline double GetH(void) const {return fh;};
+    inline size_t GetN(void) const {return fN;};
+    inline double GetT(void) const {return fT;};
+    inline void   SetT(double val) {fT = val;};
+
+    friend std::ostream& operator<<(std::ostream &os, const Ising2D &in);
 
 private:
 
-    uint8_t NeighborhoodSum(size_t i,size_t j);
+    uint32_t NeighborhoodSum(size_t i,size_t j);
 
     double   fJ;       // Spin-Spin coupling strength eV
     /**

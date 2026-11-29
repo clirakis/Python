@@ -1,19 +1,31 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
+#include <pybind11/iostream.h>
 #include <cstring>
 #include <stdint.h>
 #include "Ising2D.hh"
 namespace py = pybind11;
 
 PYBIND11_MODULE(Ising2D, m) {
+    py::scoped_ostream_redirect redirect(
+	std::cout,
+	py::module_::import("sys").attr("stdout")
+	);
     py::class_<Ising2D>(m, "Ising2D")
 	.def(py::init<double, double, uint32_t>())
 	.def("GetJ", &Ising2D::GetJ)
+	.def("GetN", &Ising2D::GetN)
+	.def("GetT", &Ising2D::GetT)
+	.def("SetT<double>", &Ising2D::SetT)
+	.def("SetH<double>",&Ising2D::SetH)
+	.def("GetH", &Ising2D::GetH)
+	.def("EnergyPerSpin", &Ising2D::EnergyPerSpin)
 	.def("Reset", &Ising2D::Reset)
         .def("SetAll<uint8_t>", &Ising2D::SetAll)
 	.def("SaveState", &Ising2D::SaveState)
 	.def("RestoreState", &Ising2D::RestoreState)
-	.def("MetropolousSweep", &Ising2D::MetropolisSweep)
+	.def("MetropolisSweep", &Ising2D::MetropolisSweep)
+	.def("Magnetization", &Ising2D::Magnetization)
 	.def("Temperature", &Ising2D::Temperature)
 	.def("Spin<uint8_t, uint8_t>", &Ising2D::Spin)
 	.def("get_lattice", [](const Ising2D &self)

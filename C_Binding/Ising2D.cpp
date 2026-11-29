@@ -67,6 +67,7 @@ Ising2D::Ising2D (double Jin, double Tin, uint32_t Nin) : fRng(12345),
 	fNext[i] = (i + 1) % fN;
 	fPrev[i] = (i + fN - 1) % fN; 
     }
+    cout << *this;
 }
 
 /**
@@ -153,7 +154,7 @@ void Ising2D::Reset(void)
  *
  *******************************************************************
  */
-void Ising2D::FlipSpin(uint8_t i, uint8_t j)
+void Ising2D::FlipSpin(size_t i, size_t j)
 {
     if ((*fSpins)(i,j)<0)
     {
@@ -191,7 +192,7 @@ void Ising2D::FlipSpin(uint8_t i, uint8_t j)
 void Ising2D::MetropolisSweep(void)
 {
     double dE = 0.0;
-    uint8_t nSum = 0;
+    uint32_t nSum = 0;
 
     /* Loop over the rows and columns */
     for (size_t i=0;i<fN;i++)
@@ -227,7 +228,7 @@ void Ising2D::MetropolisSweep(void)
  *
  *******************************************************************
  */
-uint8_t Ising2D::NeighborhoodSum(size_t i,size_t j)
+uint32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
 {
 #if 0
     return (
@@ -268,8 +269,8 @@ uint8_t Ising2D::NeighborhoodSum(size_t i,size_t j)
 double Ising2D::EnergyPerSpin(void)
 {
     double E = 0.0;
-    uint8_t s;
-    uint8_t neighbors;
+    uint32_t s;
+    uint32_t neighbors;
 
     for (size_t i=0;i<fN;i++)
     {
@@ -304,9 +305,7 @@ double Ising2D::EnergyPerSpin(void)
  *
  *******************************************************************
  */
-// void Ising2D::Reset(void)
-// {
-// }
+
 /**
  ******************************************************************
  *
@@ -327,6 +326,11 @@ double Ising2D::EnergyPerSpin(void)
  *
  *******************************************************************
  */
-// void Ising2D::Reset(void)
-// {
-// }
+std::ostream& operator<<(std::ostream &os, const Ising2D &in)
+{
+    os << "Ising model parameters: " << endl
+       << "    Scaled temperature: " << in.fT << endl
+       << "    Magnetic field: " << in.fh << endl
+       << "    Square lattice size: " << in.fN << endl;
+    return os;
+}

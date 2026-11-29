@@ -38,7 +38,7 @@ CPP = g++
 LD  = g++
 AR  = ar
 ARFLAGS = -r
-CFLAGS = -Wall -DPOSIX -fPIC $(INCLUDE) $(PYBIND)
+CFLAGS = -O2 -Wall -DPOSIX -fPIC $(INCLUDE) $(PYBIND)
 # LIBPATH defined externally for more stuff if necessary. 
 LDFLAGS = -shared -undefined dynamic_lookup
 

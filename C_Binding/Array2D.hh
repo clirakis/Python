@@ -31,31 +31,36 @@ class Array2D {
 public:
     explicit Array2D(std::size_t n) : fN(n), fData(n * n, 1) { }
 
-    inline int8_t& operator()(std::size_t i, std::size_t j)
+    inline int32_t& operator()(std::size_t i, std::size_t j)
     {
         return fData[i * fN + j];
     }
 
-    inline const int8_t& operator()(std::size_t i, std::size_t j) const
+    inline const int32_t& operator()(std::size_t i, std::size_t j) const
     {
         return fData[i * fN + j];
     }
 
     inline size_t size(void) const {return fN;};
 
-    inline void Set(int8_t value) 
+    inline void Set(int32_t value) 
 	{
-	    fill(fData.begin(), fData.end(), value);
+	    std::fill(fData.begin(), fData.end(), value);
 	}
 
-    inline int8_t* Data(void) const {return fData;};
+    inline const int32_t* Data(void) const {return fData.data();};
+
+    inline double Mean(void) const {
+	double sum = std::accumulate(fData.begin(), fData.end(), 0.0);
+	return sum / fData.size();
+    };
 
 private:
     /**
      * Size of 2D matrix.
      */
     size_t               fN;
-    std::vector <int8_t> fData;
+    std::vector <int32_t> fData;
 
 };
 #endif
