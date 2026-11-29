@@ -192,19 +192,20 @@ void Ising2D::FlipSpin(size_t i, size_t j)
 void Ising2D::MetropolisSweep(void)
 {
     double dE = 0.0;
-    uint32_t nSum = 0;
+    int32_t nSum = 0;
+    size_t i = 0;
+    size_t j = 0;
 
-    /* Loop over the rows and columns */
-    for (size_t i=0;i<fN;i++)
+    for (size_t k=0;(k<fN*fN);k++)
     {
-	for(size_t j=0;j<fN;j++)
+	i = fIndex(fRng);
+	j = fIndex(fRng);
+	nSum = NeighborhoodSum(i,j);
+	dE = 2.0 * (*fSpins)(i,j) * (fJ * (double)nSum + fh);
+	if ((dE<0.0) || 
+	    ((fT>0.0) && (fUniform(fRng) < exp(-dE/fT))))
 	{
-	    nSum = NeighborhoodSum(i,j);
-	    dE = 2.0 * (*fSpins)(i,j) * (fJ * (double)nSum + fh);
-	    if (dE<0.0 || fUniform(fRng) < exp(-dE/fT))
-	    {
-		(*fSpins)(i,j) *= -1;
-	    }
+	    (*fSpins)(i,j) *= -1;
 	}
     }
 }
@@ -228,7 +229,7 @@ void Ising2D::MetropolisSweep(void)
  *
  *******************************************************************
  */
-uint32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
+int32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
 {
 #if 0
     return (
@@ -269,8 +270,8 @@ uint32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
 double Ising2D::EnergyPerSpin(void)
 {
     double E = 0.0;
-    uint32_t s;
-    uint32_t neighbors;
+    int32_t s;
+    int32_t neighbors;
 
     for (size_t i=0;i<fN;i++)
     {
@@ -305,6 +306,84 @@ double Ising2D::EnergyPerSpin(void)
  *
  *******************************************************************
  */
+void Ising2D::HalfAndHalf(void)
+{
+    for(size_t i=0; i<fN; i++)
+    {
+	for(size_t j=0;j<fN;j++)
+	{
+	    if(j>(fN/2+1))
+	    {
+		(*fSpins)(i,j) = -1;
+	    }
+	    else
+	    {
+		(*fSpins)(i,j) = 1;
+	    }
+	}
+    }
+}
+/**
+ ******************************************************************
+ *
+ * Function Name : Ising2D function
+ *
+ * Description :
+ *
+ * Inputs :
+ *
+ * Returns :
+ *
+ * Error Conditions :
+ * 
+ * Unit Tested on: 
+ *
+ * Unit Tested by: CBL
+ *
+ *
+ *******************************************************************
+ */
+void Ising2D::CenterLine(size_t width)
+{
+    size_t start = fN/2 + 1;
+    for(size_t i=0; i<fN; i++)
+    {
+	for(size_t j=start;j<start+width/2;j++)
+	{
+	    (*fSpins)(i,j) = 1;
+	}
+    }
+    
+}
+/**
+ ******************************************************************
+ *
+ * Function Name : Ising2D function
+ *
+ * Description :
+ *
+ * Inputs :
+ *
+ * Returns :
+ *
+ * Error Conditions :
+ * 
+ * Unit Tested on: 
+ *
+ * Unit Tested by: CBL
+ *
+ *
+ *******************************************************************
+ */
+double Ising2D::ColumnMean(size_t col)
+{
+    double sum = 0.0;
+    for(size_t j=0; j<fN; j++)
+    {
+	sum += (double) (*fSpins)(j,col);
+    }
+    return sum/((double)fSpins->size());
+}
 
 /**
  ******************************************************************

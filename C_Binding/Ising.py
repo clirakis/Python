@@ -39,6 +39,42 @@ class I2D:
         plt.title("Initial random configuration")
         plt.show()
 
+    def PlotColumnMagnetization(self):
+        """
+        Get mean on a column by column basis
+        """
+        N = self.model.GetN();
+        column_m = np.zeros(N)
+        for i in range(N):
+            column_m[i] = self.model.ColumnMean(i)
+        plt.figure(figsize=(8,4))
+        plt.plot(column_m, marker='.')
+        plt.axhline(0, color='black', linestyle='--')
+        plt.xlabel('Column')
+        plt.ylabel('Average spin')
+        plt.title('Column Magnetization')
+        plt.grid()
+        plt.show()
+
+    def InterfacePosition(self):
+        positions=[]
+
+        spins = self.model.get_lattice()
+        for row in spins:
+            # find +1 to -1 transisitions
+            crossings = np.where(
+                (row[:-1] == 1) & (row[1:] == -1)
+                )[0]
+            if len(crossings)>0:
+                # Select crossing nearest to the center
+                x = crossings[np.argmin(
+                    np.abs(crossings - self.model.GetN()//2)
+                    )]
+                positions.append(x+0.5)
+            else:
+                positions.append(np.nan)
+                
+        return np.array(positions)
 
         
     def CurrentState(self):
@@ -93,7 +129,7 @@ def TemperatureLoop():
     print('Temperature Loop.')
     i2d = I2D()
     #i2d.PlotInitial()
-    i2d.SimpleLoop()
+    #i2d.SimpleLoop()
     i2d.model.SaveState()
 
     # Temperature Loop
@@ -105,17 +141,17 @@ def TemperatureLoop():
 
 def DividedEvolution():
     print('Divided Evolution')
-    i2d = Ising2D()
+    i2d = I2D()
     print('Half', i2d)
-    i2d.HalfAndHalf()
+    i2d.model.HalfAndHalf()
     print('plot')
-    i2d.PlotInitial()
     i2d.SimpleLoop()
     i2d.PlotColumnMagnetization()
     #
     positions = i2d.InterfacePosition()
-    plt.imshow(i2d.spins, cmap='coolwarm', vmin=-1, vmax=1, interpolation='nearest')
-    plt.plot(positions, np.arange(i2d.N), 'k-')
+    spins = i2d.model.get_lattice()
+    plt.imshow(spins, cmap='coolwarm', vmin=-1, vmax=1, interpolation='nearest')
+    plt.plot(positions, np.arange(i2d.model.GetN()), 'k-')
     plt.xlabel('Interface position')
     plt.ylabel('Row')
     plt.title('Ising domain boundry')
@@ -124,18 +160,22 @@ def DividedEvolution():
 
 def LocalPerterbation():
     print('Local perterbation')
-    i2d = Ising2D()
+    i2d = I2D()
     print('Ground state', i2d)
-    i2d.GroundState()
-    i2d.set_stripe(2)
+    i2d.model.SetAll(-1)
+    i2d.model.CenterLine(8)
     # Flip a spin
     #i2d.FlipSpin(i2d.N//2, i2d.N//2+3)
     #i2d.FlipSpin(i2d.N//2, i2d.N//2-3)
-    i2d.h = 0.1
+    i2d.model.SetH(0.1)
     print('plot')
-    i2d.PlotInitial()
+    #i2d.PlotInitial()
     i2d.SimpleLoop()
-
+    
+def Simple():
+    i2d = I2D()
+    i2d.SimpleLoop()
+    
 def Tests():
     i2d = I2D()
     # Test copy and restore
@@ -151,7 +191,8 @@ def Tests():
     #i2d.SimpleLoop()
     
 if __name__ == '__main__':
-    Tests()
+    #Simple()
+    #Tests()
     #TemperatureLoop()
     #DividedEvolution()
-    #LocalPerterbation()
+    LocalPerterbation()

@@ -73,7 +73,7 @@ public:
     inline double Temperature(void) 
 	{return fJ * 1.0e-3 * kCharge *fT/ kBoltzmann;};
 
-    inline uint32_t Spin(size_t i, size_t j) const {return (*fSpins)(i,j);};
+    inline int32_t Spin(size_t i, size_t j) const {return (*fSpins)(i,j);};
 
     inline size_t  Size(void) const {return fN;}
 
@@ -85,11 +85,15 @@ public:
     inline double GetT(void) const {return fT;};
     inline void   SetT(double val) {fT = val;};
 
+    void HalfAndHalf(void);
+    void CenterLine(size_t width);
+    double ColumnMean(size_t col);
+
     friend std::ostream& operator<<(std::ostream &os, const Ising2D &in);
 
 private:
 
-    uint32_t NeighborhoodSum(size_t i,size_t j);
+    int32_t NeighborhoodSum(size_t i,size_t j);
 
     double   fJ;       // Spin-Spin coupling strength eV
     /**
