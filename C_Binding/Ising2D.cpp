@@ -28,17 +28,20 @@ using namespace std;
 /**
  ******************************************************************
  *
- * Function Name : module constructor
+ * Function Name : Ising2D constructor
  *
- * Description :
+ * Description : set internal values, setup the random number generator. 
  *
- * Inputs :
+ * Inputs : 
+ *          Jin - unitless spin coupling
+ *          Tin - unitless temperature
+ *          Nin - size of lattice
  *
- * Returns :
+ * Returns : 
  *
- * Error Conditions :
+ * Error Conditions : NONE
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -75,15 +78,16 @@ Ising2D::Ising2D (double Jin, double Tin, uint32_t Nin) : fRng(12345),
  *
  * Function Name : Ising2D destructor
  *
- * Description :
+ * Description : clean up allocated resources, in this case the
+ *               2D arrays. 
  *
- * Inputs :
+ * Inputs : None
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -99,17 +103,17 @@ Ising2D::~Ising2D ()
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : Reset
  *
- * Description :
+ * Description : Set all the spins in the lattice to a random value {-1,1}
  *
- * Inputs :
+ * Inputs : None
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -118,8 +122,10 @@ Ising2D::~Ising2D ()
  */
 void Ising2D::Reset(void)
 {
+    /* Row loop */
     for (size_t i=0;i<fN;i++)
     {
+	/* Column loop */
 	for (size_t j=0; j<fN; j++)
 	{
 	    if(fUniform(fRng) >0.5)
@@ -137,17 +143,17 @@ void Ising2D::Reset(void)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : FlipSpin
  *
- * Description :
+ * Description : Flip the spin at lattice location i,j
  *
- * Inputs :
+ * Inputs : i - Row, j - column
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -168,7 +174,7 @@ void Ising2D::FlipSpin(size_t i, size_t j)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : Metropolous sweep
  *
  * Description : Each sweep attempts N^2 spin flips. 
  *               The four nearest neighbors determine the energy change. 
@@ -176,13 +182,13 @@ void Ising2D::FlipSpin(size_t i, size_t j)
  *               therefore the exp can be pre-calculated based on T
  *               and significantly speed up the algorithm. 
  *
- * Inputs :
+ * Inputs : None
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -196,6 +202,9 @@ void Ising2D::MetropolisSweep(void)
     size_t i = 0;
     size_t j = 0;
 
+    /*
+     * Loop N^2 times and randomly choose a lattice site. 
+     */
     for (size_t k=0;(k<fN*fN);k++)
     {
 	i = fIndex(fRng);
@@ -212,17 +221,18 @@ void Ising2D::MetropolisSweep(void)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : NeighborhoodSum
  *
- * Description :
+ * Description : look in the immediate neighborhood of index (i,j)
+ *               and return the sum. 
  *
- * Inputs :
+ * Inputs : i - row, j - column
  *
- * Returns :
+ * Returns : Sum of the 4 nearest neighbors.
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -231,36 +241,27 @@ void Ising2D::MetropolisSweep(void)
  */
 int32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
 {
-#if 0
-    return (
-	(*fSpins)((i+1)%fN,j) +
-	(*fSpins)((i+fN-1)%fN, j) +
-	(*fSpins)(i, (j+1)%fN) +
-	(*fSpins)(i, (j+fN-1)%fN)
-	);
-#else
     return (
 	(*fSpins)(fNext[i],j) +
 	(*fSpins)(fPrev[i], j) +
 	(*fSpins)(i, fNext[j]) +
 	(*fSpins)(i, fPrev[j])
 	);
-#endif
 }
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : EnergyPerSpin
  *
- * Description :
+ * Description : Calculate the overall energy per spin
  *
- * Inputs :
+ * Inputs : None
  *
- * Returns :
+ * Returns : Energy per spin unitless values
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -289,17 +290,17 @@ double Ising2D::EnergyPerSpin(void)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : HalfAndHalf
  *
- * Description :
+ * Description : Left half of the lattice to spin 1 and Right Half to -1
  *
- * Inputs :
+ * Inputs : None
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -326,17 +327,17 @@ void Ising2D::HalfAndHalf(void)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : CenterLine
  *
- * Description :
+ * Description : Make a vertical line of spins of width
  *
- * Inputs :
+ * Inputs : width in lattice sites. 
  *
- * Returns :
+ * Returns : None
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -345,10 +346,13 @@ void Ising2D::HalfAndHalf(void)
  */
 void Ising2D::CenterLine(size_t width)
 {
-    size_t start = fN/2 + 1;
+    size_t start = fN/2 - width/2;
+
+    /* Loop over rows */
     for(size_t i=0; i<fN; i++)
     {
-	for(size_t j=start;j<start+width/2;j++)
+	/* Loop over columns
+	for(size_t j=start;j<start+width;j++)
 	{
 	    (*fSpins)(i,j) = 1;
 	}
@@ -358,17 +362,17 @@ void Ising2D::CenterLine(size_t width)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : ColumnMean
  *
- * Description :
+ * Description : Return the mean of a column
  *
- * Inputs :
+ * Inputs : col to sum over
  *
- * Returns :
+ * Returns : mean value of spins in that column
  *
- * Error Conditions :
+ * Error Conditions : None
  * 
- * Unit Tested on: 
+ * Unit Tested on: 29-Nov-26
  *
  * Unit Tested by: CBL
  *
@@ -388,7 +392,7 @@ double Ising2D::ColumnMean(size_t col)
 /**
  ******************************************************************
  *
- * Function Name : Ising2D function
+ * Function Name : << operator overload for printing out class members.
  *
  * Description :
  *
