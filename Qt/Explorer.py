@@ -25,25 +25,34 @@ from PyQt6.QtWidgets import (
     QSplitter,
     QLabel,
     )
+import numpy as np
+import pyqtgraph as pg
+
+
 from PyQt6.QtGui import QAction, QKeySequence
 
 class Explorer(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Physics Explorer")
-        self.resize(400, 300)
+        self.resize(1000, 700)
         self.CreateMenuBar()
         self.CreateStatusBar()
         self.CreateCentralWidget()
+        # test data
+        self.TestImage()
 
     def CreateMenuBar(self):
         """
         @brief Create a menu bar for the program.
         """
-        print("Create menu bar.")
+
+        # make the menubar look like a non-mac style.
+        self.menuBar().setNativeMenuBar(False)
+        
         # put a menu bar across the top.
         menu_bar = self.menuBar()
-
+        
         # Add the canonical file menu
         file_menu = menu_bar.addMenu("&File")
         
@@ -81,10 +90,14 @@ class Explorer(QMainWindow):
         """
         
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter.setHandleWidth(8)
         
         # Control panel
         self.controlPanel  = QWidget()
         self.controlLayout = QVBoxLayout(self.controlPanel)
+        self.controlPanel.setStyleSheet(
+            "background-color: #dddddd;"
+            )
 
         self.controlLayout.addWidget(QLabel("Controls"))
         self.controlLayout.addStretch()
@@ -92,8 +105,22 @@ class Explorer(QMainWindow):
         # Visualization panel
         self.visualPanel  = QWidget()
         self.visualLayout = QVBoxLayout(self.visualPanel)
+        self.visualPanel.setStyleSheet(
+            "background-color: #eeeeee;"
+            )
 
-        self.visualLayout.addWidget(QLabel("Visualization"))
+        #self.visualLayout.addWidget(QLabel("Visualization"))
+        self.imageView = pg.ImageView()
+        self.visualLayout.addWidget(self.imageView)
+        # color map
+        cmap = pg.ColorMap(
+            pos = [0.0, 1.0],
+            color = [
+                (0, 0, 255),
+                (255, 0, 0)
+                ]
+            )
+        self.imageView.setColorMap(cmap)
 
         # Assemble the workspace
         self.splitter.addWidget(self.controlPanel)
@@ -107,6 +134,17 @@ class Explorer(QMainWindow):
         
         self.setCentralWidget(self.splitter)
 
+    def TestImage(self):
+        """
+        @brief Display a synthetic 2D lattice.
+        """
+        data = np.random.choice([-1, 1], size=(100, 100))
+        
+        self.imageView.setImage(
+            data,
+            autoLevels=False,
+            levels=(-1, 1)
+            )
 
 if __name__ == "__main__":
     # Initialize the application and start the event loop.
