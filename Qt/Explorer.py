@@ -24,9 +24,20 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QSplitter,
     QLabel,
+    QSlider,
+    QGroupBox,
+    QFormLayout,
+    QDoubleSpinBox,
+    QSpinBox,
+    QComboBox,
+    QPushButton,
     )
 from PyQt6.QtCore import QTimer
+
+# math stuff
 import numpy as np
+
+# Graphing. Love this. 
 import pyqtgraph as pg
 
 
@@ -35,11 +46,16 @@ from PyQt6.QtGui import QAction, QKeySequence
 class Explorer(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        # By default PyQtGraph orientation is 90 degrees off.
+        pg.setConfigOptions(imageAxisOrder="row-major")
+        
         self.setWindowTitle("Physics Explorer")
         self.resize(1000, 700)
         self.CreateMenuBar()
         self.CreateStatusBar()
         self.CreateCentralWidget()
+        
         # test data
         self.TestImage()
 
@@ -122,7 +138,47 @@ class Explorer(QMainWindow):
             "background-color: #dddddd;"
             )
 
+        # add any additional widgets.
+
+        # Add a label. 
         self.controlLayout.addWidget(QLabel("Controls"))
+        
+        # Put the various controls in a labeled Group box
+        self.timingGroup = QGroupBox("Simulation timing")
+        # Allow the user to disable this group
+        self.timingGroup.setCheckable(True)
+
+        # and add it to the control widget.
+        self.timingLayout = QVBoxLayout(self.timingGroup)
+
+        # slider 
+        self.intervalLabel = QLabel("Interval: 100 ms")
+        self.intervalSlider = QSlider(Qt.Orientation.Horizontal)
+        self.intervalSlider.setRange(10, 1000)
+        self.intervalSlider.setValue(100)
+
+        self.intervalSlider.valueChanged.connect(self.SetInterval)
+
+        self.timingLayout.addWidget(self.intervalLabel)
+        self.timingLayout.addWidget(self.intervalSlider)
+
+        self.controlLayout.addWidget(self.timingGroup)        
+
+        #self.controlLayout.addWidget(self.intervalLabel)
+        #self.controlLayout.addWidget(self.intervalSlider)
+
+
+        # Add the physics controls.
+        self.CreatePhysicsGroup()
+        # connect the callbacks for the physics properties.
+        self.temperature.valueChanged.connect(self.SetTemperature)
+        self.coupling.valueChanged.connect(self.SetCoupling)
+        self.field.valueChanged.connect(self.SetField)
+
+        # Add in lattice controls
+        self.CreateInitialConditionsGroup()
+    
+        # make everything fit. In c code expand
         self.controlLayout.addStretch()
 
         # Visualization panel
@@ -156,7 +212,101 @@ class Explorer(QMainWindow):
         self.splitter.setChildrenCollapsible(False)
         
         self.setCentralWidget(self.splitter)
+
+    def CreatePhysicsGroup(self):
+        """
+        @brief Construct the physical parameter controls.
+        """
+        self.physicsGroup = QGroupBox("Physical parameters")
+        layout = QFormLayout(self.physicsGroup)
+
+        # Temperature
+        self.temperature = QDoubleSpinBox()
+        self.temperature.setRange(0.01, 10.0)
+        self.temperature.setDecimals(3)
+        self.temperature.setSingleStep(0.01)
+        self.temperature.setValue(2.27)
+        self.temperature.setKeyboardTracking(False)
+
+        # Coupling constant
+        self.coupling = QDoubleSpinBox()
+        self.coupling.setRange(-5.0, 5.0)
+        self.coupling.setDecimals(3)
+        self.coupling.setSingleStep(0.01)
+        self.coupling.setValue(1.0)
+
+        # External magnetic field
+        self.field = QDoubleSpinBox()
+        self.field.setRange(-5.0, 5.0)
+        self.field.setDecimals(3)
+        self.field.setSingleStep(0.01)
+        self.field.setValue(0.0)
+
+        layout.addRow("Temperature (T)", self.temperature)
+        layout.addRow("Coupling (J)", self.coupling)
+        layout.addRow("External field (h)", self.field)
+
+        self.controlLayout.addWidget(self.physicsGroup)
+
+    def CreateInitialConditionsGroup(self):
+        """
+        @brief Construct the lattice initialization controls.
+        """
+        self.initialGroup = QGroupBox("Initial conditions")
+        layout = QFormLayout(self.initialGroup)
+
+        # Lattice dimension
+        self.latticeSize = QSpinBox()
+        self.latticeSize.setRange(10, 1000)
+        self.latticeSize.setValue(100)
+
+        # Initial configuration
+        self.configuration = QComboBox()
+        self.configuration.addItems([
+            "Random",
+            "Ordered up",
+            "Ordered down",
+            "Stripe"
+            ])
+
+        # Stripe width
+        self.stripeWidth = QSpinBox()
+        self.stripeWidth.setRange(1, 100)
+        self.stripeWidth.setValue(2)
+        self.stripeWidth.setEnabled(False)
+
+        # Initialization button
+        self.initializeButton = QPushButton("Initialize lattice")
         
+        layout.addRow("Lattice dimension", self.latticeSize)
+        layout.addRow("Configuration", self.configuration)
+        layout.addRow("Stripe width", self.stripeWidth)
+        layout.addRow(self.initializeButton)
+
+        # Connect signals
+        self.configuration.currentTextChanged.connect(
+            self.ConfigurationChanged
+            )
+
+        self.latticeSize.valueChanged.connect(
+            self.LatticeSizeChanged
+            )
+
+        self.initializeButton.clicked.connect(
+            self.InitializeLattice
+            )
+
+        self.controlLayout.addWidget(self.initialGroup)
+
+    def SetTemperature(self,value):
+        print(f"T = {value}")
+        
+    def SetCoupling(self, value):
+        print(f"J = {value}")
+
+    def SetField(self, value):
+        print(f"h = {value}")
+
     def UpdateImage(self):
         """
         @brief Update the synthetic lattice display.
@@ -182,7 +332,66 @@ class Explorer(QMainWindow):
         self.statusBar().showMessage("Halt")
         self.Run_action.setEnabled(True)
         self.Halt_action.setEnabled(False)
+
+    def SetInterval(self, value):
+        """
+        @brief Set the simulation update interval.
+        @param value Interval in milliseconds.
+        """
+        self.timer.setInterval(value)
+        self.intervalLabel.setText(f"Interval: {value} ms")
+
+    def ConfigurationChanged(self, text):
+        """
+        @brief Enable configuration-specific controls.
+        @param text Selected configuration.
+        """
+        self.stripeWidth.setEnabled(text == "Stripe")
+
+    def LatticeSizeChanged(self, value):
+        """
+        @brief Adjust the maximum permissible stripe width.
+        @param value Lattice dimension.
+        """
+        self.stripeWidth.setMaximum(value)
+
+    def InitializeLattice(self):
+        """
+        @brief Generate the selected initial configuration.
+        """
+        self.Halt()
         
+        n = self.latticeSize.value()
+        config = self.configuration.currentText()
+
+        if config == "Random":
+            data = np.random.choice([-1, 1], size=(n, n))
+
+        elif config == "Ordered up":
+            data = np.ones((n, n), dtype=np.int8)
+
+        elif config == "Ordered down":
+            data = -np.ones((n, n), dtype=np.int8)
+
+        elif config == "Stripe":
+            data = np.ones((n, n), dtype=np.int8)
+
+            width = self.stripeWidth.value()
+            start = (n - width) // 2
+
+            data[:, start:start + width] = -1
+
+        self.imageView.setImage(
+            data,
+            autoRange=True,
+            autoLevels=False,
+            levels=(-1, 1)
+            )
+
+        self.statusBar().showMessage(
+            f"Initialized {n} x {n} lattice: {config}"
+            )
+
     def TestImage(self):
         """
         @brief Display a synthetic 2D lattice.
