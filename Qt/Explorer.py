@@ -47,8 +47,9 @@ class Explorer(QMainWindow):
         # Add the canonical file menu
         file_menu = menu_bar.addMenu("&File")
         
-        # Edit menu, don't really need this, maybe to change parameters. 
-        edit_menu = menu_bar.addMenu("&Edit")
+        simulation_menu = menu_bar.addMenu("&Simulation")
+        view_menu       = menu_bar.addMenu("&View")
+        help_menu       = menu_bar.addMenu("&Help")
 
         # add in q actions
         new_action = QAction("&New", self)
