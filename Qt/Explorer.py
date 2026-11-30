@@ -16,24 +16,31 @@
 """
 # My imports
 import sys
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow,
     QWidget,
     QVBoxLayout,
+    QSplitter,
     QLabel,
-    QLineEdit,
-    QPushButton,
     )
 from PyQt6.QtGui import QAction, QKeySequence
-from PyQt6.QtCore import Qt
 
 class Explorer(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Physics Explorer")
-        self.resize(350, 200)
+        self.resize(400, 300)
+        self.CreateMenuBar()
+        self.CreateStatusBar()
+        self.CreateCentralWidget()
 
+    def CreateMenuBar(self):
+        """
+        @brief Create a menu bar for the program.
+        """
+        print("Create menu bar.")
         # put a menu bar across the top.
         menu_bar = self.menuBar()
 
@@ -58,52 +65,46 @@ class Explorer(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(exit_action)
 
-        # sub menu -
-        export_submenu = file_menu.addMenu("Export As")
-        export_submenu.addAction("PDF", lambda: self.label.setText("Export as PDF"))
-        export_submenu.addAction("CSV", lambda: self.label.setText("Export as CSV"))
-
-        # add checkable item.
-        word_wrap_action = QAction("Wor Wrap", self, checkable=True)
-        word_wrap_action.toggled.connect(self.on_word_wrap_toggled)
-        edit_menu.addAction("word_wrap_action")
-
-        # status bar
+    def CreateStatusBar(self):
+        """
+        @brief Create a status bar, fill with information later.
+        """
         self.statusBar()
+        
+    def CreateCentralWidget(self):
+        """
+        @brief Construct the main application workspace.
+        
+        Creates a horizontal splitter containing the
+        control and visualization panels.
+        """
+        
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        
+        # Control panel
+        self.controlPanel  = QWidget()
+        self.controlLayout = QVBoxLayout(self.controlPanel)
 
-        # put some widgets inside the main window.
-        self.label = QLabel("A Label:")
-        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.controlLayout.addWidget(QLabel("Controls"))
+        self.controlLayout.addStretch()
 
-        self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("Type your name here.")
-        self.greet_button = QPushButton("Greet Me")
+        # Visualization panel
+        self.visualPanel  = QWidget()
+        self.visualLayout = QVBoxLayout(self.visualPanel)
 
-        # connect some signals.
-        self.greet_button.clicked.connect(self.update_greeting)
-        self.name_input.returnPressed.connect(self.update_greeting)
+        self.visualLayout.addWidget(QLabel("Visualization"))
 
-        # setup the layout
-        layout = QVBoxLayout()
-        layout.addWidget(self.label)
-        layout.addWidget(self.name_input)
-        layout.addWidget(self.greet_button)
+        # Assemble the workspace
+        self.splitter.addWidget(self.controlPanel)
+        self.splitter.addWidget(self.visualPanel)
+        
+        self.splitter.setSizes([250, 750])
+        self.splitter.setStretchFactor(0, 0)
+        self.splitter.setStretchFactor(1, 1)
 
-        # Set the container as the central widget.
-        container = QWidget()
-        container.setLayout(layout)
-        self.setCentralWidget(container)
-
-    def update_greeting(self):
-        name = self.name_input.text().strip()
-        if name:
-            self.label.setText(f"Hello,{name}!")
-        else:
-            self.label.setText("Please enter a valid name.")
-
-    def on_word_wrap_toggled(self, checked: bool):
-        state = "Enabled" if  checked else "Disabled"
-        self.label.setText(f"Word Wrap: {state}")
+        self.splitter.setChildrenCollapsible(False)
+        
+        self.setCentralWidget(self.splitter)
 
 
 if __name__ == "__main__":
