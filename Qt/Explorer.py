@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
     QSplitter,
     QLabel,
     )
+from PyQt6.QtCore import QTimer
 import numpy as np
 import pyqtgraph as pg
 
@@ -41,6 +42,16 @@ class Explorer(QMainWindow):
         self.CreateCentralWidget()
         # test data
         self.TestImage()
+
+        # setup timer
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.UpdateImage)
+        # Start the timer. 
+        self.timer.start(100)  # timeout is in ms
+        # Grey the buttons appropriately.
+        self.Run_action.setEnabled(False)
+        self.Halt_action.setEnabled(True)
+
 
     def CreateMenuBar(self):
         """
@@ -70,10 +81,22 @@ class Explorer(QMainWindow):
         exit_action.setShortcut("Ctrl+Q")
         exit_action.triggered.connect(self.close)
 
+        # Simulation items
+        self.Run_action      = QAction("&Run", self)
+        self.Run_action.setStatusTip("Run simulation")
+        self.Run_action.triggered.connect(self.Run)
+
+        self.Halt_action      = QAction("&Halt", self)
+        self.Halt_action.setStatusTip("Halt simulation")
+        self.Halt_action.triggered.connect(self.Halt)
+
         # add separators to menus
         file_menu.addAction(new_action)
         file_menu.addSeparator()
         file_menu.addAction(exit_action)
+
+        simulation_menu.addAction(self.Run_action)
+        simulation_menu.addAction(self.Halt_action)
 
     def CreateStatusBar(self):
         """
@@ -133,7 +156,33 @@ class Explorer(QMainWindow):
         self.splitter.setChildrenCollapsible(False)
         
         self.setCentralWidget(self.splitter)
+        
+    def UpdateImage(self):
+        """
+        @brief Update the synthetic lattice display.
+        
+        Called periodically by the application timer.
+        """
+        data = np.random.choice([-1, 1], size=(100, 100))
+        
+        self.imageView.setImage(
+            data,
+            autoRange=False,
+            autoLevels=False,
+            autoHistogramRange=False
+            )
+    def Run(self):
+        self.timer.start()
+        self.statusBar().showMessage("Running")
+        self.Run_action.setEnabled(False)
+        self.Halt_action.setEnabled(True)
 
+    def Halt(self):
+        self.timer.stop()
+        self.statusBar().showMessage("Halt")
+        self.Run_action.setEnabled(True)
+        self.Halt_action.setEnabled(False)
+        
     def TestImage(self):
         """
         @brief Display a synthetic 2D lattice.
