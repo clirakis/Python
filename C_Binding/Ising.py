@@ -167,7 +167,7 @@ def LocalPerterbation():
     # Flip a spin
     #i2d.FlipSpin(i2d.N//2, i2d.N//2+3)
     #i2d.FlipSpin(i2d.N//2, i2d.N//2-3)
-    i2d.model.SetH(0.1)
+    i2d.model.SetH(0.075)
     print('plot')
     #i2d.PlotInitial()
     i2d.SimpleLoop()
