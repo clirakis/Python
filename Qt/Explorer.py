@@ -121,6 +121,8 @@ class Explorer(QMainWindow):
 
         self.modelGroup = QActionGroup(self)
         self.modelGroup.setExclusive(True)
+        self.modelGroup.setEnabled(False)
+
 
         self.modelGroup.addAction(self.debugAction)
         self.modelGroup.addAction(self.isingAction)
@@ -349,12 +351,14 @@ class Explorer(QMainWindow):
         self.statusBar().showMessage("Running")
         self.Run_action.setEnabled(False)
         self.Halt_action.setEnabled(True)
+        self.modelGroup.setEnabled(False)
 
     def Halt(self):
         self.timer.stop()
         self.statusBar().showMessage("Halt")
         self.Run_action.setEnabled(True)
         self.Halt_action.setEnabled(False)
+        self.modelGroup.setEnabled(True)
 
     def SetInterval(self, value):
         """
