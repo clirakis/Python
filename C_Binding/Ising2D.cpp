@@ -351,7 +351,7 @@ void Ising2D::CenterLine(size_t width)
     /* Loop over rows */
     for(size_t i=0; i<fN; i++)
     {
-	/* Loop over columns
+	/* Loop over columns */
 	for(size_t j=start;j<start+width;j++)
 	{
 	    (*fSpins)(i,j) = 1;
