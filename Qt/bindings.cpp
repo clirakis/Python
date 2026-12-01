@@ -14,6 +14,7 @@ PYBIND11_MODULE(Ising2D, m) {
     py::class_<Ising2D>(m, "Ising2D")
 	.def(py::init<double, double, uint32_t>())
 	.def("GetJ", &Ising2D::GetJ)
+	.def("SetJ", &Ising2D::SetJ)
 	.def("GetN", &Ising2D::GetN)
 	.def("GetT", &Ising2D::GetT)
 	.def("SetT", &Ising2D::SetT)
@@ -31,6 +32,25 @@ PYBIND11_MODULE(Ising2D, m) {
 	.def("Magnetization", &Ising2D::Magnetization)
 	.def("Temperature", &Ising2D::Temperature)
 	.def("Spin<uint8_t, uint8_t>", &Ising2D::Spin)
+	.def("SetLattice",
+	     [](Ising2D& self,
+		py::array_t<int32_t,
+		py::array::c_style |
+		py::array::forcecast> data)
+	     {
+		 auto buf = data.request();
+		 
+		 if (buf.ndim != 2 ||
+		     buf.shape[0] != self.GetN() ||
+		     buf.shape[1] != self.GetN())
+		 {
+		     throw std::runtime_error(
+			 "Invalid lattice dimensions");
+		 }
+
+		 self.SetLattice(
+		     static_cast<const int32_t*>(buf.ptr));
+	     })
 	.def("get_lattice", [](const Ising2D &self)
 	     {
 		 int n = self.Size();

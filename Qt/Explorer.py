@@ -16,7 +16,8 @@
 """
 # My imports
 import sys
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QSignalBlocker
+
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow,
@@ -53,6 +54,11 @@ class Explorer(QMainWindow):
         super().__init__()
         # setup initial starting parameters. 
         self.latticeDim = 100
+        self.sweep      = 0
+        
+        # put in the declaration of the simulation
+        self.ising = Ising2D.Ising2D(1.0, 2.0, self.latticeDim)
+        self.ising.Reset()
 
         # By default PyQtGraph orientation is 90 degrees off.
         # This will fix that. 
@@ -66,8 +72,6 @@ class Explorer(QMainWindow):
         
         # test data
         self.TestImage()
-        # put in the declaration of the simulation
-        self.ising = Ising2D.Ising2D(1.0, 2.0, self.latticeDim)
 
         # setup timer
         self.timer = QTimer(self)
@@ -148,7 +152,24 @@ class Explorer(QMainWindow):
         """
         @brief Create a status bar, fill with information later.
         """
-        self.statusBar()
+        self.status   = self.statusBar()
+        self.runLabel = QLabel("Running")
+        self.runLabel.setMinimumWidth(100)
+        self.simLabel = QLabel("Test")
+        self.simLabel.setMinimumWidth(100)
+        self.sweepLabel = QLabel("Sweep:0")
+        self.sweepLabel.setMinimumWidth(100)
+        self.magLabel = QLabel("M:0.0000")
+        self.magLabel.setMinimumWidth(100)
+        self.energyLabel = QLabel("E/N: 0.0000")
+        self.energyLabel.setMinimumWidth(100)
+
+        self.status.addPermanentWidget(self.runLabel, stretch=0)
+        self.status.addPermanentWidget(self.simLabel, stretch=0)
+        self.status.addPermanentWidget(self.sweepLabel, stretch=0)
+        self.status.addPermanentWidget(self.magLabel, stretch=0)
+        self.status.addPermanentWidget(self.energyLabel, stretch=0)
+        
         
     def CreateCentralWidget(self):
         """
@@ -205,6 +226,7 @@ class Explorer(QMainWindow):
         self.coupling.valueChanged.connect(self.SetCoupling)
         self.field.valueChanged.connect(self.SetField)
 
+
         # Add in lattice controls
         self.CreateInitialConditionsGroup()
     
@@ -248,6 +270,7 @@ class Explorer(QMainWindow):
         @brief Construct the physical parameter controls.
         """
         self.physicsGroup = QGroupBox("Physical parameters")
+        #self.physicsGroup.setEnabled(False) 
         layout = QFormLayout(self.physicsGroup)
 
         # Temperature
@@ -255,23 +278,26 @@ class Explorer(QMainWindow):
         self.temperature.setRange(0.01, 10.0)
         self.temperature.setDecimals(3)
         self.temperature.setSingleStep(0.01)
-        self.temperature.setValue(2.27)
+        #self.temperature.setValue(2.27)
         self.temperature.setKeyboardTracking(False)
+        self.temperature.setValue(self.ising.GetT())
 
         # Coupling constant
         self.coupling = QDoubleSpinBox()
         self.coupling.setRange(-5.0, 5.0)
         self.coupling.setDecimals(3)
         self.coupling.setSingleStep(0.01)
-        self.coupling.setValue(1.0)
-
+        #self.coupling.setValue(1.0)
+        self.coupling.setValue(self.ising.GetJ())
+        
         # External magnetic field
         self.field = QDoubleSpinBox()
         self.field.setRange(-5.0, 5.0)
         self.field.setDecimals(3)
         self.field.setSingleStep(0.01)
-        self.field.setValue(0.0)
-
+        #self.field.setValue(0.0)
+        self.field.setValue(self.ising.GetH())
+        
         layout.addRow("Temperature (T)", self.temperature)
         layout.addRow("Coupling (J)", self.coupling)
         layout.addRow("External field (h)", self.field)
@@ -283,6 +309,7 @@ class Explorer(QMainWindow):
         @brief Construct the lattice initialization controls.
         """
         self.initialGroup = QGroupBox("Initial conditions")
+        self.initialGroup.setEnabled(False)   # don't change when running
         layout = QFormLayout(self.initialGroup)
 
         # Lattice dimension
@@ -329,14 +356,14 @@ class Explorer(QMainWindow):
         self.controlLayout.addWidget(self.initialGroup)
 
     def SetTemperature(self,value):
-        print(f"T = {value}")
+        self.ising.SetT(value/100)
         
     def SetCoupling(self, value):
-        print(f"J = {value}")
-
+        self.ising.SetJ(value)
+        
     def SetField(self, value):
-        print(f"h = {value}")
-
+        self.ising.SetH(value)
+        
     def UpdateImage(self):
         """
         @brief Update the synthetic lattice display.
@@ -347,20 +374,32 @@ class Explorer(QMainWindow):
             self.TestImage()
         else:
             self.IsingSimulation()
+
+    def SyncControls(self):
+        """
+        Sync the controls in the GUI with the model.
+        """
+        
+        
+        
         
     def Run(self):
         self.timer.start()
-        self.statusBar().showMessage("Running")
+        #self.statusBar().showMessage("Running")
+        self.runLabel.setText("Halt")
         self.Run_action.setEnabled(False)
         self.Halt_action.setEnabled(True)
         self.modelGroup.setEnabled(False)
+        self.initialGroup.setEnabled(False)
 
     def Halt(self):
         self.timer.stop()
-        self.statusBar().showMessage("Halt")
+        #self.statusBar().showMessage("Halt")
+        self.runLabel.setText("Halt")
         self.Run_action.setEnabled(True)
         self.Halt_action.setEnabled(False)
         self.modelGroup.setEnabled(True)
+        self.initialGroup.setEnabled(True)
 
     def SetInterval(self, value):
         """
@@ -389,6 +428,7 @@ class Explorer(QMainWindow):
         @brief Generate the selected initial configuration.
         """
         self.Halt()
+        self.sweep = 0
         
         n = self.latticeSize.value()
         config = self.configuration.currentText()
@@ -410,6 +450,8 @@ class Explorer(QMainWindow):
 
             data[:, start:start + width] = -1
 
+        self.ising.SetLattice(data)
+        
         self.imageView.setImage(
             data,
             autoRange=True,
@@ -424,17 +466,32 @@ class Explorer(QMainWindow):
 
     def selectModel(self, action):
         self.debugMode = (action == self.debugAction)
+        if(self.debugMode):
+            self.simLabel.setText("Test Pattern")
+        else:
+            self.simLabel.setText("Ising Simulation")
 
     def IsingSimulation(self):
         """
         insert actual simulation image. 
         """
+        self.ising.MetropolisSweep()
         lattice = self.ising.get_lattice()
-        print(lattice.shape)
-        print(lattice.dtype)
-        print(np.unique(lattice))
-        
+        self.imageView.setImage(
+            lattice,
+            autoLevels=False,
+            levels=(-1, 1)
+            )
+        # Update labels in status bar.
+        magnetization = self.ising.Magnetization()
+        energy = self.ising.EnergyPerSpin()
+        self.sweepLabel.setText(f"Sweep: {self.sweep}")
+        self.magLabel.setText(f"M: {magnetization:.4f}")
+        self.energyLabel.setText(f"E/N: {energy:.4f}")
 
+        self.sweep += 1
+
+        
     def TestImage(self):
         """
         @brief Display a synthetic 2D lattice.

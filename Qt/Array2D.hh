@@ -85,8 +85,17 @@ public:
     /**
      * @brief Access to the full array for python usage. 
      * @return int32_t pointer to Data. 
+     * read only
      */
     inline const int32_t* Data(void) const {return fData.data();};
+
+    /**
+     * @brief Access to the full array for python usage. 
+     * @return int32_t pointer to Data. 
+     * read/write
+     */
+    inline int32_t* Data(void) {return fData.data();};
+
     /**
      * @brief calculate the mean of the entire array. 
      * @return sum of elements/number of elements

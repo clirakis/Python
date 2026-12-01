@@ -48,6 +48,7 @@ public:
      *@brief Access to internal spin-spin coupling constant. 
      */
     inline double GetJ(void) const {return fJ;};
+    inline void SetJ(double val) {fJ = val;};
   
     /// Default destructor
     ~Ising2D();
@@ -63,6 +64,11 @@ public:
      * @param val - 1 or -1
      */
     inline void SetAll(int32_t val) {fSpins->Set(val);};
+
+    inline void SetLattice(const int32_t *data)
+	{
+	    std::copy_n(data, fN*fN, fSpins->Data());
+	}
 
     /**
      * @brief Save state, save the state in an intermediate lattice. 
