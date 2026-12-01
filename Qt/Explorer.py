@@ -52,7 +52,7 @@ class Explorer(QMainWindow):
     def __init__(self):
         super().__init__()
         # setup initial starting parameters. 
-        self.latticeSize = 100
+        self.latticeDim = 100
 
         # By default PyQtGraph orientation is 90 degrees off.
         # This will fix that. 
@@ -66,6 +66,8 @@ class Explorer(QMainWindow):
         
         # test data
         self.TestImage()
+        # put in the declaration of the simulation
+        self.ising = Ising2D.Ising2D(1.0, 2.0, self.latticeDim)
 
         # setup timer
         self.timer = QTimer(self)
@@ -427,7 +429,11 @@ class Explorer(QMainWindow):
         """
         insert actual simulation image. 
         """
-        print("FILL ME")
+        lattice = self.ising.get_lattice()
+        print(lattice.shape)
+        print(lattice.dtype)
+        print(np.unique(lattice))
+        
 
     def TestImage(self):
         """
@@ -435,7 +441,7 @@ class Explorer(QMainWindow):
         """
         data = np.random.choice([-1, 1], size=(100, 100))
         #data = np.random.choice([-1, 1],
-        #                        size=(self.latticeSize, self.latticeSize))
+        #                        size=(self.latticeDim, self.latticeDim))
 
         # update the image. 
         self.imageView.setImage(
