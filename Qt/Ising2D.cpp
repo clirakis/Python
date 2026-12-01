@@ -70,7 +70,6 @@ Ising2D::Ising2D (double Jin, double Tin, uint32_t Nin) : fRng(12345),
 	fNext[i] = (i + 1) % fN;
 	fPrev[i] = (i + fN - 1) % fN; 
     }
-    cout << *this;
 }
 /**
  ******************************************************************

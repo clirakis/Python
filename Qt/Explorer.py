@@ -315,7 +315,7 @@ class Explorer(QMainWindow):
         # Lattice dimension
         self.latticeSize = QSpinBox()
         self.latticeSize.setRange(10, 1000)
-        self.latticeSize.setValue(100)
+        self.latticeSize.setValue(self.latticeDim)
 
         # Initial configuration
         self.configuration = QComboBox()
@@ -356,7 +356,7 @@ class Explorer(QMainWindow):
         self.controlLayout.addWidget(self.initialGroup)
 
     def SetTemperature(self,value):
-        self.ising.SetT(value/100)
+        self.ising.SetT(value)
         
     def SetCoupling(self, value):
         self.ising.SetJ(value)
@@ -375,18 +375,10 @@ class Explorer(QMainWindow):
         else:
             self.IsingSimulation()
 
-    def SyncControls(self):
-        """
-        Sync the controls in the GUI with the model.
-        """
-        
-        
-        
-        
     def Run(self):
         self.timer.start()
         #self.statusBar().showMessage("Running")
-        self.runLabel.setText("Halt")
+        self.runLabel.setText("Runing")
         self.Run_action.setEnabled(False)
         self.Halt_action.setEnabled(True)
         self.modelGroup.setEnabled(False)
@@ -418,10 +410,20 @@ class Explorer(QMainWindow):
 
     def LatticeSizeChanged(self, value):
         """
-        @brief Adjust the maximum permissible stripe width.
+        @brief Adjust the lattice size
         @param value Lattice dimension.
         """
-        self.stripeWidth.setMaximum(value)
+        self.latticeDim = value
+        T = self.ising.GetT()
+        J = self.ising.GetJ()
+        h = self.ising.GetH()
+
+        del self.ising
+        
+        self.ising = Ising2D.Ising2D(J,T,self.latticeDim)
+        self.ising.SetH(h)
+        
+        self.InitializeLattice()
 
     def InitializeLattice(self):
         """
