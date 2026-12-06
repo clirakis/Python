@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
     QStackedWidget,
     )
 from PyQt6.QtCore import QTimer
-from PyQt6.QtGui import QAction, QActionGroup
+from PyQt6.QtGui import QAction, QActionGroup, QKeySequence
 
 # math stuff
 import numpy as np
@@ -47,8 +47,6 @@ import Ising2D
 # Graphing. Love this. 
 import pyqtgraph as pg
 
-
-from PyQt6.QtGui import QAction, QKeySequence
 
 class Explorer(QMainWindow):
     def __init__(self):
@@ -249,14 +247,14 @@ class Explorer(QMainWindow):
 
         # Visualization panel
         visualPanel  = QWidget()
-        self.visualLayout = QVBoxLayout(visualPanel)
+        visualLayout = QVBoxLayout(visualPanel)
         visualPanel.setStyleSheet(
             "background-color: #eeeeee;"
             )
 
-        #self.visualLayout.addWidget(QLabel("Visualization"))
+        #visualLayout.addWidget(QLabel("Visualization"))
         self.imageView = pg.ImageView()
-        self.visualLayout.addWidget(self.imageView)
+        visualLayout.addWidget(self.imageView)
         # color map
         cmap = pg.ColorMap(
             pos = [0.0, 1.0],
