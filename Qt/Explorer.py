@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QSpinBox,
     QComboBox,
     QPushButton,
+    QStackedWidget,
     )
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QAction, QActionGroup
@@ -128,7 +129,7 @@ class Explorer(QMainWindow):
         model_menu.addAction(self.modelIsingAction)
         model_menu.addAction(self.modelLifeAction)
 
-        self.modelGroup.triggered.connect(self.selectModel)
+        self.modelGroup.triggered.connect(self.selectTest)
         
         # QAction items for Simulation menu ------------------------
         self.Run_action      = QAction("&Run", self)
@@ -155,7 +156,7 @@ class Explorer(QMainWindow):
 
         self.debugMode = True
         self.debugAction.setChecked(True)
-        self.modelGroup.triggered.connect(self.selectModel)
+        self.modelGroup.triggered.connect(self.selectTest)
 
         # add separators to menus --------------------------
         file_menu.addAction(new_action)
@@ -208,43 +209,39 @@ class Explorer(QMainWindow):
         self.controlPanel.setStyleSheet(
             "background-color: #dddddd;"
             )
+        """
+        ========================================================
+        Add any additional widgets. -------------
+        Adding a stacked widget that gets activated depending on
+        what model I want to run.
+        ========================================================
+        """
+        self.modelStack = QStackedWidget()
 
-        # add any additional widgets.
+        self.isingPanel = QWidget()
+        isingLayout     = QVBoxLayout(self.isingPanel)
+        self.lifePanel  = QWidget()
+        lifeLayout      = QVBoxLayout(self.lifePanel)
 
-        # Add a label. 
-        self.controlLayout.addWidget(QLabel("Controls"))
-        
-        # Put the various controls in a labeled Group box
-        self.timingGroup = QGroupBox("Simulation timing")
-        # Allow the user to disable this group
-        self.timingGroup.setCheckable(True)
+        self.modelStack.addWidget(self.isingPanel)
+        self.modelStack.addWidget(self.lifePanel)
+        self.controlLayout.addWidget(self.modelStack)
 
-        # and add it to the control widget.
-        self.timingLayout = QVBoxLayout(self.timingGroup)
+        TestLabel1 = QLabel("ISING")
+        isingLayout.addWidget(TestLabel1)
+        TestLabel2 = QLabel("LIFE")
+        lifeLayout.addWidget(TestLabel2)
+        """
+        ========================================================
+        ========================================================
+        """
 
-        # slider 
-        self.intervalLabel = QLabel("Interval: 100 ms")
-        self.intervalSlider = QSlider(Qt.Orientation.Horizontal)
-        self.intervalSlider.setRange(10, 1000)
-        self.intervalSlider.setValue(100)
-
-        self.intervalSlider.valueChanged.connect(self.SetInterval)
-
-        self.timingLayout.addWidget(self.intervalLabel)
-        self.timingLayout.addWidget(self.intervalSlider)
-
-        self.controlLayout.addWidget(self.timingGroup)        
-
-        #self.controlLayout.addWidget(self.intervalLabel)
-        #self.controlLayout.addWidget(self.intervalSlider)
-
-
-        # Add the physics controls.
-        self.CreatePhysicsGroup()
-        # connect the callbacks for the physics properties.
-        self.temperature.valueChanged.connect(self.SetTemperature)
-        self.coupling.valueChanged.connect(self.SetCoupling)
-        self.field.valueChanged.connect(self.SetField)
+        """
+        ========================================================
+        Ising model widgets. 
+        ========================================================
+        """
+        self.IsingControlsGB = self.CreateIsingControls()
 
 
         # Add in lattice controls
@@ -284,6 +281,48 @@ class Explorer(QMainWindow):
         self.splitter.setChildrenCollapsible(False)
         
         self.setCentralWidget(self.splitter)
+
+    def CreateIsingControls(self):
+        """
+        Create all the control devices/widgets for the Ising model. 
+        """
+        IsingControlsGB = QGroupBox("Ising Parameters")
+        controlLayout   = QVBoxLayout(IsingControlsGB)
+        # Add a label. 
+        #self.controlLayout.addWidget(QLabel("Controls"))
+        
+        # Put the various controls in a labeled Group box
+        self.timingGroup = QGroupBox("Simulation timing")
+        # Allow the user to disable this group
+        self.timingGroup.setCheckable(True)
+
+        # and add it to the control widget.
+        self.timingLayout = QVBoxLayout(self.timingGroup)
+
+        # slider 
+        self.intervalLabel = QLabel("Interval: 100 ms")
+        self.intervalSlider = QSlider(Qt.Orientation.Horizontal)
+        self.intervalSlider.setRange(10, 1000)
+        self.intervalSlider.setValue(100)
+
+        self.intervalSlider.valueChanged.connect(self.SetInterval)
+
+        self.timingLayout.addWidget(self.intervalLabel)
+        self.timingLayout.addWidget(self.intervalSlider)
+
+        controlLayout.addWidget(self.timingGroup)        
+
+        #self.controlLayout.addWidget(self.intervalLabel)
+        #self.controlLayout.addWidget(self.intervalSlider)
+
+
+        # Add the physics controls.
+        self.CreatePhysicsGroup()
+        # connect the callbacks for the physics properties.
+        self.temperature.valueChanged.connect(self.SetTemperature)
+        self.coupling.valueChanged.connect(self.SetCoupling)
+        self.field.valueChanged.connect(self.SetField)
+        return  IsingControlsGB
 
     def CreatePhysicsGroup(self):
         """
@@ -486,7 +525,7 @@ class Explorer(QMainWindow):
             )
 
 
-    def selectModel(self, action):
+    def selectTest(self, action):
         self.debugMode = (action == self.debugAction)
         if(self.debugMode):
             self.simLabel.setText("Test Pattern")
@@ -515,12 +554,23 @@ class Explorer(QMainWindow):
 
 
     def selectModel(self, action):
-        
+        """
+        From the simulation menu, select which thing
+        we want to explore. 
+        """
         if action == self.modelIsingAction:
             print("Ising model selected")
+            self.modelStack.setCurrentWidget(self.isingPanel)
 
         elif action == self.modelLifeAction:
             print("Game of Life selected")
+            self.modelStack.setCurrentWidget(self.lifePanel)
+
+    def selectIsing(self):
+        self.modelStack.setCurrentWidget(self.isingPanel)
+
+    def selectLife(self):
+        self.modelStack.setCurrentWidget(self.lifePanel)
         
     def TestImage(self):
         """
