@@ -113,8 +113,8 @@ class Explorer(QMainWindow):
         exit_action.triggered.connect(self.close)
         
         # QAction items for Model menu ------------------------
-        self.modelGroup = QActionGroup(self)
-        self.modelGroup.setExclusive(True)
+        modelGroup = QActionGroup(self)
+        modelGroup.setExclusive(True)
 
         self.modelIsingAction = QAction("Ising Model", self)
         self.modelIsingAction.setCheckable(True)
@@ -123,13 +123,13 @@ class Explorer(QMainWindow):
         self.modelLifeAction = QAction("Conway's Game of Life", self)
         self.modelLifeAction.setCheckable(True)
 
-        self.modelGroup.addAction(self.modelIsingAction)
-        self.modelGroup.addAction(self.modelLifeAction)
+        modelGroup.addAction(self.modelIsingAction)
+        modelGroup.addAction(self.modelLifeAction)
 
         model_menu.addAction(self.modelIsingAction)
         model_menu.addAction(self.modelLifeAction)
 
-        self.modelGroup.triggered.connect(self.selectModel)
+        modelGroup.triggered.connect(self.selectModel)
         
         # QAction items for Simulation menu ------------------------
         self.Run_action      = QAction("&Run", self)
@@ -146,17 +146,17 @@ class Explorer(QMainWindow):
         self.isingAction = QAction("Ising Model", self)
         self.isingAction.setCheckable(True)
 
-        self.modelGroup = QActionGroup(self)
-        self.modelGroup.setExclusive(True)
-        self.modelGroup.setEnabled(False)
+        self.testGroup = QActionGroup(self)
+        self.testGroup.setExclusive(True)
+        self.testGroup.setEnabled(False)
 
 
-        self.modelGroup.addAction(self.debugAction)
-        self.modelGroup.addAction(self.isingAction)
+        self.testGroup.addAction(self.debugAction)
+        self.testGroup.addAction(self.isingAction)
 
         self.debugMode = True
         self.debugAction.setChecked(True)
-        self.modelGroup.triggered.connect(self.selectTest)
+        self.testGroup.triggered.connect(self.selectTest)
 
         # add separators to menus --------------------------
         file_menu.addAction(new_action)
@@ -173,7 +173,7 @@ class Explorer(QMainWindow):
         """
         @brief Create a status bar, fill with information later.
         """
-        self.status   = self.statusBar()
+        status   = self.statusBar()
         self.runLabel = QLabel("Running")
         self.runLabel.setMinimumWidth(100)
         self.simLabel = QLabel("Test")
@@ -185,11 +185,11 @@ class Explorer(QMainWindow):
         self.energyLabel = QLabel("E/N: 0.0000")
         self.energyLabel.setMinimumWidth(100)
 
-        self.status.addPermanentWidget(self.runLabel, stretch=0)
-        self.status.addPermanentWidget(self.simLabel, stretch=0)
-        self.status.addPermanentWidget(self.sweepLabel, stretch=0)
-        self.status.addPermanentWidget(self.magLabel, stretch=0)
-        self.status.addPermanentWidget(self.energyLabel, stretch=0)
+        status.addPermanentWidget(self.runLabel, stretch=0)
+        status.addPermanentWidget(self.simLabel, stretch=0)
+        status.addPermanentWidget(self.sweepLabel, stretch=0)
+        status.addPermanentWidget(self.magLabel, stretch=0)
+        status.addPermanentWidget(self.energyLabel, stretch=0)
         
         
     def CreateCentralWidget(self):
@@ -198,15 +198,16 @@ class Explorer(QMainWindow):
         
         Creates a horizontal splitter containing the
         control and visualization panels.
+        Regression: 06-Dec-26
         """
         
-        self.splitter = QSplitter(Qt.Orientation.Horizontal)
-        self.splitter.setHandleWidth(8)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setHandleWidth(8)
         
         # Control panel
-        self.controlPanel  = QWidget()
-        self.controlLayout = QVBoxLayout(self.controlPanel)
-        self.controlPanel.setStyleSheet(
+        controlPanel  = QWidget()
+        controlLayout = QVBoxLayout(controlPanel)
+        controlPanel.setStyleSheet(
             "background-color: #dddddd;"
             )
         """
@@ -216,22 +217,24 @@ class Explorer(QMainWindow):
         what model I want to run.
         ========================================================
         """
+
+        # this is model independent.
+        timingGB         = self.CreateTimingGroup()
+        controlLayout.addWidget(timingGB)
+
+        # This is turned on and off when model is selected. 
         self.modelStack = QStackedWidget()
 
         self.IsingControlsGB = self.CreateIsingControls()
 
-        #self.isingPanel = QWidget()
-        #isingLayout     = QVBoxLayout(self.isingPanel)
         self.lifePanel   = QWidget()
         lifeLayout       = QVBoxLayout(self.lifePanel)
 
-        #self.modelStack.addWidget(self.isingPanel)
+                
         self.modelStack.addWidget(self.IsingControlsGB)
         self.modelStack.addWidget(self.lifePanel)
-        self.controlLayout.addWidget(self.modelStack)
+        controlLayout.addWidget(self.modelStack)
 
-        #TestLabel1 = QLabel("ISING")
-        #isingLayout.addWidget(TestLabel1)
         TestLabel2 = QLabel("LIFE")
         lifeLayout.addWidget(TestLabel2)
 
@@ -240,22 +243,14 @@ class Explorer(QMainWindow):
         ========================================================
         ========================================================
         """
-
-        """
-        ========================================================
-        Ising model widgets. 
-        ========================================================
-        """
-
-
-    
+        
         # make everything fit. In c code expand
-        self.controlLayout.addStretch()
+        controlLayout.addStretch()
 
         # Visualization panel
-        self.visualPanel  = QWidget()
-        self.visualLayout = QVBoxLayout(self.visualPanel)
-        self.visualPanel.setStyleSheet(
+        visualPanel  = QWidget()
+        self.visualLayout = QVBoxLayout(visualPanel)
+        visualPanel.setStyleSheet(
             "background-color: #eeeeee;"
             )
 
@@ -273,20 +268,49 @@ class Explorer(QMainWindow):
         self.imageView.setColorMap(cmap)
 
         # Assemble the workspace
-        self.splitter.addWidget(self.controlPanel)
-        self.splitter.addWidget(self.visualPanel)
+        splitter.addWidget(controlPanel)
+        splitter.addWidget(visualPanel)
         
-        self.splitter.setSizes([250, 750])
-        self.splitter.setStretchFactor(0, 0)
-        self.splitter.setStretchFactor(1, 1)
+        splitter.setSizes([250, 750])
+        splitter.setStretchFactor(0, 0)
+        splitter.setStretchFactor(1, 1)
 
-        self.splitter.setChildrenCollapsible(False)
+        splitter.setChildrenCollapsible(False)
         
-        self.setCentralWidget(self.splitter)
+        self.setCentralWidget(splitter)
+
+    def CreateTimingGroup(self):
+        """
+        simulation timing parameters
+        Regression: 06-Dec-26
+        """
+        # Put the various controls in a labeled Group box
+        timingGroup = QGroupBox("Simulation timing")
+        # Allow the user to disable this group
+        timingGroup.setCheckable(True)
+
+        # and add it to the control widget.
+        timingLayout = QVBoxLayout(timingGroup)
+
+        # slider 
+        self.intervalLabel = QLabel("Interval: 100 ms")
+        intervalSlider = QSlider(Qt.Orientation.Horizontal)
+        intervalSlider.setRange(10, 1000)
+        intervalSlider.setValue(100)
+
+        intervalSlider.valueChanged.connect(self.SetInterval)
+
+        timingLayout.addWidget(self.intervalLabel)
+        timingLayout.addWidget(intervalSlider)
+
+        #controlLayout.addWidget(timingGroup)
+        return timingGroup
+        
 
     def CreateIsingControls(self):
         """
-        Create all the control devices/widgets for the Ising model. 
+        Create all the control devices/widgets for the Ising model.
+        Regression: 06-Dec-26
         """
 
         IsingControlsGB = QGroupBox("Ising Parameters")
@@ -294,41 +318,15 @@ class Explorer(QMainWindow):
 
        
         # Add a label. 
-        #self.controlLayout.addWidget(QLabel("Controls"))
+        #controlLayout.addWidget(QLabel("Controls"))
         
-        # Put the various controls in a labeled Group box
-        self.timingGroup = QGroupBox("Simulation timing")
-        # Allow the user to disable this group
-        self.timingGroup.setCheckable(True)
-
-        # and add it to the control widget.
-        self.timingLayout = QVBoxLayout(self.timingGroup)
-
-        # slider 
-        self.intervalLabel = QLabel("Interval: 100 ms")
-        self.intervalSlider = QSlider(Qt.Orientation.Horizontal)
-        self.intervalSlider.setRange(10, 1000)
-        self.intervalSlider.setValue(100)
-
-        self.intervalSlider.valueChanged.connect(self.SetInterval)
-
-        self.timingLayout.addWidget(self.intervalLabel)
-        self.timingLayout.addWidget(self.intervalSlider)
-
-        controlLayout.addWidget(self.timingGroup)        
-
         # Add the physics controls.
-        #self.CreatePhysicsGroup()
-        self.PhysicsGB  = self.CreatePhysicsGroup()
-        controlLayout.addWidget(self.PhysicsGB)
+        PhysicsGB  = self.CreatePhysicsGroup()
+        controlLayout.addWidget(PhysicsGB)
  
-        # connect the callbacks for the physics properties.
-        self.temperature.valueChanged.connect(self.SetTemperature)
-        self.coupling.valueChanged.connect(self.SetCoupling)
-        self.field.valueChanged.connect(self.SetField)
 
         # Add in lattice controls
-        initial_gb = self.CreateInitialConditionsGroup()
+        self.initialGroup = self.CreateInitialConditionsGroup()
         controlLayout.addWidget(self.initialGroup)
 
         return  IsingControlsGB
@@ -336,50 +334,53 @@ class Explorer(QMainWindow):
     def CreatePhysicsGroup(self):
         """
         @brief Construct the physical parameter controls.
+        Regression: 06-Dec-26
         """
         physicsGroup = QGroupBox("Physical parameters")
         #self.physicsGroup.setEnabled(False) 
         layout = QFormLayout(physicsGroup)
 
         # Temperature
-        self.temperature = QDoubleSpinBox()
-        self.temperature.setRange(0.01, 10.0)
-        self.temperature.setDecimals(3)
-        self.temperature.setSingleStep(0.01)
-        #self.temperature.setValue(2.27)
-        self.temperature.setKeyboardTracking(False)
-        self.temperature.setValue(self.ising.GetT())
+        temperature = QDoubleSpinBox()
+        temperature.setRange(0.01, 10.0)
+        temperature.setDecimals(3)
+        temperature.setSingleStep(0.01)
+        temperature.setKeyboardTracking(False)
+        temperature.setValue(self.ising.GetT())
 
         # Coupling constant
-        self.coupling = QDoubleSpinBox()
-        self.coupling.setRange(-5.0, 5.0)
-        self.coupling.setDecimals(3)
-        self.coupling.setSingleStep(0.01)
-        #self.coupling.setValue(1.0)
-        self.coupling.setValue(self.ising.GetJ())
+        coupling = QDoubleSpinBox()
+        coupling.setRange(-5.0, 5.0)
+        coupling.setDecimals(3)
+        coupling.setSingleStep(0.01)
+        coupling.setValue(self.ising.GetJ())
         
         # External magnetic field
-        self.field = QDoubleSpinBox()
-        self.field.setRange(-5.0, 5.0)
-        self.field.setDecimals(3)
-        self.field.setSingleStep(0.01)
-        #self.field.setValue(0.0)
-        self.field.setValue(self.ising.GetH())
+        field = QDoubleSpinBox()
+        field.setRange(-5.0, 5.0)
+        field.setDecimals(3)
+        field.setSingleStep(0.01)
+        field.setValue(self.ising.GetH())
         
-        layout.addRow("Temperature (T)", self.temperature)
-        layout.addRow("Coupling (J)", self.coupling)
-        layout.addRow("External field (h)", self.field)
+        layout.addRow("Temperature (T)", temperature)
+        layout.addRow("Coupling (J)", coupling)
+        layout.addRow("External field (h)", field)
 
-        #self.controlLayout.addWidget(self.physicsGroup)
+        # connect the callbacks for the physics properties.
+        temperature.valueChanged.connect(self.SetTemperature)
+        coupling.valueChanged.connect(self.SetCoupling)
+        field.valueChanged.connect(self.SetField)
+        
         return physicsGroup
 
     def CreateInitialConditionsGroup(self):
         """
         @brief Construct the lattice initialization controls.
+        Regression: 06-Dec
         """
-        self.initialGroup = QGroupBox("Initial conditions")
-        self.initialGroup.setEnabled(False)   # don't change when running
-        layout = QFormLayout(self.initialGroup)
+        initialGroup = QGroupBox("Initial conditions")
+        initialGroup.setEnabled(False)   # don't change when running
+        layout = QFormLayout(initialGroup)
 
         # Lattice dimension
         self.latticeSize = QSpinBox()
@@ -402,12 +403,12 @@ class Explorer(QMainWindow):
         self.stripeWidth.setEnabled(False)
 
         # Initialization button
-        self.initializeButton = QPushButton("Initialize lattice")
+        initializeButton = QPushButton("Initialize lattice")
         
         layout.addRow("Lattice dimension", self.latticeSize)
         layout.addRow("Configuration", self.configuration)
         layout.addRow("Stripe width", self.stripeWidth)
-        layout.addRow(self.initializeButton)
+        layout.addRow(initializeButton)
 
         # Connect signals
         self.configuration.currentTextChanged.connect(
@@ -418,11 +419,11 @@ class Explorer(QMainWindow):
             self.LatticeSizeChanged
             )
 
-        self.initializeButton.clicked.connect(
+        initializeButton.clicked.connect(
             self.InitializeLattice
             )
 
-        return self.initialGroup
+        return initialGroup
 
     def SetTemperature(self,value):
         self.ising.SetT(value)
@@ -450,7 +451,7 @@ class Explorer(QMainWindow):
         self.runLabel.setText("Runing")
         self.Run_action.setEnabled(False)
         self.Halt_action.setEnabled(True)
-        self.modelGroup.setEnabled(False)
+        self.testGroup.setEnabled(False)
         self.initialGroup.setEnabled(False)
 
     def Halt(self):
@@ -459,7 +460,7 @@ class Explorer(QMainWindow):
         self.runLabel.setText("Halt")
         self.Run_action.setEnabled(True)
         self.Halt_action.setEnabled(False)
-        self.modelGroup.setEnabled(True)
+        self.testGroup.setEnabled(True)
         self.initialGroup.setEnabled(True)
 
     def SetInterval(self, value):
