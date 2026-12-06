@@ -95,7 +95,8 @@ class Explorer(QMainWindow):
         
         # Add the canonical file menu
         file_menu = menu_bar.addMenu("&File")
-        
+
+        model_menu      = menu_bar.addMenu("Model")
         simulation_menu = menu_bar.addMenu("&Simulation")
         view_menu       = menu_bar.addMenu("&View")
         help_menu       = menu_bar.addMenu("&Help")
@@ -109,7 +110,26 @@ class Explorer(QMainWindow):
         exit_action = QAction("&E&xit", self)
         exit_action.setShortcut("Ctrl+Q")
         exit_action.triggered.connect(self.close)
+        
+        # QAction items for Model menu ------------------------
+        self.modelGroup = QActionGroup(self)
+        self.modelGroup.setExclusive(True)
 
+        self.modelIsingAction = QAction("Ising Model", self)
+        self.modelIsingAction.setCheckable(True)
+        self.modelIsingAction.setChecked(True)
+
+        self.modelLifeAction = QAction("Conway's Game of Life", self)
+        self.modelLifeAction.setCheckable(True)
+
+        self.modelGroup.addAction(self.modelIsingAction)
+        self.modelGroup.addAction(self.modelLifeAction)
+
+        model_menu.addAction(self.modelIsingAction)
+        model_menu.addAction(self.modelLifeAction)
+
+        self.modelGroup.triggered.connect(self.selectModel)
+        
         # QAction items for Simulation menu ------------------------
         self.Run_action      = QAction("&Run", self)
         self.Run_action.setStatusTip("Run simulation")
@@ -493,6 +513,14 @@ class Explorer(QMainWindow):
 
         self.sweep += 1
 
+
+    def selectModel(self, action):
+        
+        if action == self.modelIsingAction:
+            print("Ising model selected")
+
+        elif action == self.modelLifeAction:
+            print("Game of Life selected")
         
     def TestImage(self):
         """
