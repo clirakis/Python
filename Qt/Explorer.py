@@ -129,7 +129,7 @@ class Explorer(QMainWindow):
         model_menu.addAction(self.modelIsingAction)
         model_menu.addAction(self.modelLifeAction)
 
-        self.modelGroup.triggered.connect(self.selectTest)
+        self.modelGroup.triggered.connect(self.selectModel)
         
         # QAction items for Simulation menu ------------------------
         self.Run_action      = QAction("&Run", self)
@@ -218,19 +218,24 @@ class Explorer(QMainWindow):
         """
         self.modelStack = QStackedWidget()
 
-        self.isingPanel = QWidget()
-        isingLayout     = QVBoxLayout(self.isingPanel)
-        self.lifePanel  = QWidget()
-        lifeLayout      = QVBoxLayout(self.lifePanel)
+        self.IsingControlsGB = self.CreateIsingControls()
 
-        self.modelStack.addWidget(self.isingPanel)
+        #self.isingPanel = QWidget()
+        #isingLayout     = QVBoxLayout(self.isingPanel)
+        self.lifePanel   = QWidget()
+        lifeLayout       = QVBoxLayout(self.lifePanel)
+
+        #self.modelStack.addWidget(self.isingPanel)
+        self.modelStack.addWidget(self.IsingControlsGB)
         self.modelStack.addWidget(self.lifePanel)
         self.controlLayout.addWidget(self.modelStack)
 
-        TestLabel1 = QLabel("ISING")
-        isingLayout.addWidget(TestLabel1)
+        #TestLabel1 = QLabel("ISING")
+        #isingLayout.addWidget(TestLabel1)
         TestLabel2 = QLabel("LIFE")
         lifeLayout.addWidget(TestLabel2)
+
+        self.modelStack.setCurrentWidget(self.IsingControlsGB)
         """
         ========================================================
         ========================================================
@@ -241,11 +246,8 @@ class Explorer(QMainWindow):
         Ising model widgets. 
         ========================================================
         """
-        self.IsingControlsGB = self.CreateIsingControls()
 
 
-        # Add in lattice controls
-        self.CreateInitialConditionsGroup()
     
         # make everything fit. In c code expand
         self.controlLayout.addStretch()
@@ -286,8 +288,11 @@ class Explorer(QMainWindow):
         """
         Create all the control devices/widgets for the Ising model. 
         """
+
         IsingControlsGB = QGroupBox("Ising Parameters")
         controlLayout   = QVBoxLayout(IsingControlsGB)
+
+       
         # Add a label. 
         #self.controlLayout.addWidget(QLabel("Controls"))
         
@@ -312,25 +317,29 @@ class Explorer(QMainWindow):
 
         controlLayout.addWidget(self.timingGroup)        
 
-        #self.controlLayout.addWidget(self.intervalLabel)
-        #self.controlLayout.addWidget(self.intervalSlider)
-
-
         # Add the physics controls.
-        self.CreatePhysicsGroup()
+        #self.CreatePhysicsGroup()
+        self.PhysicsGB  = self.CreatePhysicsGroup()
+        controlLayout.addWidget(self.PhysicsGB)
+ 
         # connect the callbacks for the physics properties.
         self.temperature.valueChanged.connect(self.SetTemperature)
         self.coupling.valueChanged.connect(self.SetCoupling)
         self.field.valueChanged.connect(self.SetField)
+
+        # Add in lattice controls
+        initial_gb = self.CreateInitialConditionsGroup()
+        controlLayout.addWidget(self.initialGroup)
+
         return  IsingControlsGB
 
     def CreatePhysicsGroup(self):
         """
         @brief Construct the physical parameter controls.
         """
-        self.physicsGroup = QGroupBox("Physical parameters")
+        physicsGroup = QGroupBox("Physical parameters")
         #self.physicsGroup.setEnabled(False) 
-        layout = QFormLayout(self.physicsGroup)
+        layout = QFormLayout(physicsGroup)
 
         # Temperature
         self.temperature = QDoubleSpinBox()
@@ -361,7 +370,8 @@ class Explorer(QMainWindow):
         layout.addRow("Coupling (J)", self.coupling)
         layout.addRow("External field (h)", self.field)
 
-        self.controlLayout.addWidget(self.physicsGroup)
+        #self.controlLayout.addWidget(self.physicsGroup)
+        return physicsGroup
 
     def CreateInitialConditionsGroup(self):
         """
@@ -412,7 +422,7 @@ class Explorer(QMainWindow):
             self.InitializeLattice
             )
 
-        self.controlLayout.addWidget(self.initialGroup)
+        return self.initialGroup
 
     def SetTemperature(self,value):
         self.ising.SetT(value)
@@ -526,6 +536,9 @@ class Explorer(QMainWindow):
 
 
     def selectTest(self, action):
+        """
+        Test or actual model.
+        """
         self.debugMode = (action == self.debugAction)
         if(self.debugMode):
             self.simLabel.setText("Test Pattern")
@@ -560,17 +573,11 @@ class Explorer(QMainWindow):
         """
         if action == self.modelIsingAction:
             print("Ising model selected")
-            self.modelStack.setCurrentWidget(self.isingPanel)
+            self.modelStack.setCurrentWidget(self.IsingControlsGB)
 
         elif action == self.modelLifeAction:
             print("Game of Life selected")
             self.modelStack.setCurrentWidget(self.lifePanel)
-
-    def selectIsing(self):
-        self.modelStack.setCurrentWidget(self.isingPanel)
-
-    def selectLife(self):
-        self.modelStack.setCurrentWidget(self.lifePanel)
         
     def TestImage(self):
         """
