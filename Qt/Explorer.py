@@ -16,6 +16,9 @@
 """
 # My imports
 import sys
+from pathlib import Path
+
+#Qt6 includes
 from PyQt6.QtCore import Qt, QSignalBlocker
 
 from PyQt6.QtWidgets import (
@@ -51,6 +54,15 @@ import scipy.constants   as konst
 from time import perf_counter
 import Ising2D
 
+# enable the ability to find other models.
+base = Path(__file__).resolve().parent.parent
+tmp = str(base/"GameOfLife")
+print("DEBUG: ", tmp)
+sys.path.insert(0, str(base/"QtGameOfLife"))
+
+#import Game of life
+from GameOfLife import GameOfLife
+
 # 07-Dec-26
 class Model(Enum):
     ISING = auto()
@@ -65,11 +77,16 @@ class Explorer(QMainWindow):
         # setup initial starting parameters. 
         self.latticeDim = 100
         self.sweep      = 0
+        self.lifeGeneration = 0
         
         # put in the declaration of the simulation
         self.ising = Ising2D.Ising2D(1.0, 2.0, self.latticeDim)
         self.ising.Reset()
 
+        # Game of life initialization.
+        self.life = GameOfLife(self.latticeDim)
+        self.life.randomize(0.3)
+                
         # By default PyQtGraph orientation is 90 degrees off.
         # This will fix that. 
         pg.setConfigOptions(imageAxisOrder="row-major")
@@ -489,8 +506,95 @@ class Explorer(QMainWindow):
         layout.addRow("Population density", self.lifeDensity)
         layout.addRow(initializeButton)
 
+        self.lifeConfiguration.currentTextChanged.connect(
+            self.LifeConfigurationChanged
+            )
+
+        self.lifeLatticeSize.valueChanged.connect(
+            self.LifeLatticeSizeChanged
+            )
+
+        initializeButton.clicked.connect(
+            self.InitializeLifeLattice
+            )
+
+
         return initialGroup
-        
+
+    def LifeConfigurationChanged(self, text):
+        """
+        @brief Enable configuration-specific controls.
+        """
+        self.lifeDensity.setEnabled(text == "Random")
+
+    def LifeLatticeSizeChanged(self):
+        """
+        @brief Adjust the Game of Life lattice
+        """
+        self.Halt()
+        del self.life
+        self.life = GameOfLife(value)
+        self.InitializeLifeLattice()
+
+    def InitializeLifeLattice(self):
+        """
+        @brief Generate the selected Life initial configuration.
+        """
+        self.Halt()
+
+        n = self.life.n
+        config = self.lifeConfiguration.currentText()
+        c = n // 2
+
+        self.life.clear()
+
+        if config == "Random":
+            self.life.randomize(self.lifeDensity.value())
+
+        elif config == "Empty":
+            pass
+
+        elif config == "Glider":
+            self.life.set_cell(c-1, c)
+            self.life.set_cell(c,   c+1)
+            self.life.set_cell(c+1, c-1)
+            self.life.set_cell(c+1, c)
+            self.life.set_cell(c+1, c+1)
+
+        elif config == "Blinker":
+            self.life.set_cell(c, c-1)
+            self.life.set_cell(c, c)
+            self.life.set_cell(c, c+1)
+
+        self.DisplayLife(autoRange=True)
+
+        self.statusBar().showMessage(
+            f"Initialized {n} x {n} lattice: {config}"
+            )
+
+    def DisplayLife(self, autoRange=False):
+        """
+        @brief Display the current Game of Life state.
+        """
+        self.imageView.setImage(
+            self.life.lattice,
+            autoRange=autoRange,
+            autoLevels=False,
+            levels=(0, 1)
+            )
+
+        self.sweepLabel.setText(
+            f"Gen: {self.life.generation}"
+            )
+
+        self.magLabel.setText(
+            f"Pop: {self.life.population()}"
+            )
+
+        self.energyLabel.setText(
+            f"Density: {self.life.density():.4f}"
+            )
+    
     def UpdateImage(self):
         """
         @brief Update the synthetic lattice display.
@@ -606,6 +710,7 @@ class Explorer(QMainWindow):
         else:
             self.simLabel.setText("Ising Simulation")
 
+
     def IsingSimulation(self):
         """
         insert actual simulation image. 
@@ -630,7 +735,8 @@ class Explorer(QMainWindow):
         """
         Run the Game of Life simulation
         """
-        pass
+        self.life.step()
+        self.DisplayLife()
 
     def selectModel(self, action):
         """
@@ -647,6 +753,8 @@ class Explorer(QMainWindow):
         elif action == self.modelLifeAction:
             self.activeModel = Model.LIFE
             self.modelStack.setCurrentWidget(self.LifeControlsGB)
+
+        self.selectTest(self.testGroup.checkedAction())
         
     def TestImage(self):
         """
