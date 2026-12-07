@@ -224,17 +224,12 @@ class Explorer(QMainWindow):
         self.modelStack = QStackedWidget()
 
         self.IsingControlsGB = self.CreateIsingControls()
-
-        self.lifePanel   = QWidget()
-        lifeLayout       = QVBoxLayout(self.lifePanel)
+        self.LifeControlsGB  = self.CreateLifeControls()
 
                 
         self.modelStack.addWidget(self.IsingControlsGB)
-        self.modelStack.addWidget(self.lifePanel)
+        self.modelStack.addWidget(self.LifeControlsGB)
         controlLayout.addWidget(self.modelStack)
-
-        TestLabel2 = QLabel("LIFE")
-        lifeLayout.addWidget(TestLabel2)
 
         self.modelStack.setCurrentWidget(self.IsingControlsGB)
         """
@@ -431,6 +426,59 @@ class Explorer(QMainWindow):
         
     def SetField(self, value):
         self.ising.SetH(value)
+
+    def CreateLifeControls(self):
+        """
+        @brief Create the Game of Life control panel.
+        """
+
+        LifeControlsGB = QGroupBox("Game of Life Parameters")
+        controlLayout  = QVBoxLayout(LifeControlsGB)
+
+        self.lifeInitialGroup = self.CreateLifeInitialConditionsGroup()
+        controlLayout.addWidget(self.lifeInitialGroup)
+        
+        return LifeControlsGB
+
+    def CreateLifeInitialConditionsGroup(self):
+        """
+        @brief Construct Game of Life initialization controls.
+        """
+
+        initialGroup = QGroupBox("Initial conditions")
+        initialGroup.setEnabled(False)
+        layout = QFormLayout(initialGroup)
+
+        # Lattice dimension
+        self.lifeLatticeSize = QSpinBox()
+        self.lifeLatticeSize.setRange(10, 1000)
+        self.lifeLatticeSize.setValue(100)
+
+        # Initial configuration
+        self.lifeConfiguration = QComboBox()
+        self.lifeConfiguration.addItems([
+            "Random",
+            "Empty",
+            "Glider",
+            "Blinker",
+            "Gosper glider gun"
+            ])
+
+        # Initial population density
+        self.lifeDensity = QDoubleSpinBox()
+        self.lifeDensity.setRange(0.0, 1.0)
+        self.lifeDensity.setDecimals(3)
+        self.lifeDensity.setSingleStep(0.01)
+        self.lifeDensity.setValue(0.3)
+        
+        initializeButton = QPushButton("Initialize lattice")
+        
+        layout.addRow("Lattice dimension", self.lifeLatticeSize)
+        layout.addRow("Configuration", self.lifeConfiguration)
+        layout.addRow("Population density", self.lifeDensity)
+        layout.addRow(initializeButton)
+
+        return initialGroup
         
     def UpdateImage(self):
         """
@@ -451,6 +499,7 @@ class Explorer(QMainWindow):
         self.Halt_action.setEnabled(True)
         self.testGroup.setEnabled(False)
         self.initialGroup.setEnabled(False)
+        self.lifeInitialGroup.setEnabled(False)
 
     def Halt(self):
         self.timer.stop()
@@ -460,6 +509,7 @@ class Explorer(QMainWindow):
         self.Halt_action.setEnabled(False)
         self.testGroup.setEnabled(True)
         self.initialGroup.setEnabled(True)
+        self.lifeInitialGroup.setEnabled(True)
 
     def SetInterval(self, value):
         """
@@ -570,13 +620,16 @@ class Explorer(QMainWindow):
         From the simulation menu, select which thing
         we want to explore. 
         """
+        
+        self.Halt()
+        
         if action == self.modelIsingAction:
             print("Ising model selected")
             self.modelStack.setCurrentWidget(self.IsingControlsGB)
 
         elif action == self.modelLifeAction:
             print("Game of Life selected")
-            self.modelStack.setCurrentWidget(self.lifePanel)
+            self.modelStack.setCurrentWidget(self.LifeControlsGB)
         
     def TestImage(self):
         """
