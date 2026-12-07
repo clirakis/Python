@@ -527,7 +527,7 @@ class Explorer(QMainWindow):
         """
         self.lifeDensity.setEnabled(text == "Random")
 
-    def LifeLatticeSizeChanged(self):
+    def LifeLatticeSizeChanged(self, value):
         """
         @brief Adjust the Game of Life lattice
         """
@@ -565,6 +565,37 @@ class Explorer(QMainWindow):
             self.life.set_cell(c, c-1)
             self.life.set_cell(c, c)
             self.life.set_cell(c, c+1)
+            
+        elif config == "Gosper glider gun":
+
+            if n < 36:
+                self.statusBar().showMessage(
+                    "Glider gun requires lattice dimension >= 36"
+                    )
+                self.DisplayLife(autoRange=True)
+                return
+
+            pattern = [
+                (0, 24),
+                (1, 22), (1, 24),
+                (2, 12), (2, 13), (2, 20), (2, 21),
+                (2, 34), (2, 35),
+                (3, 11), (3, 15), (3, 20), (3, 21),
+                (3, 34), (3, 35),
+                (4, 0),  (4, 1),  (4, 10), (4, 16),
+                (4, 20), (4, 21),
+                (5, 0),  (5, 1),  (5, 10), (5, 14),
+                (5, 16), (5, 17), (5, 22), (5, 24),
+                (6, 10), (6, 16), (6, 24),
+                (7, 11), (7, 15),
+                (8, 12), (8, 13)
+                ]
+
+            i0 = (n - 9) // 2
+            j0 = (n - 36) // 2
+
+            for i, j in pattern:
+                self.life.set_cell(i0 + i, j0 + j)
 
         self.DisplayLife(autoRange=True)
 
