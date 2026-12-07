@@ -37,6 +37,13 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QAction, QActionGroup, QKeySequence
 
+# Graphing. Love this. 
+import pyqtgraph as pg
+
+# Needs some definition
+from enum import Enum, auto
+
+
 # math stuff
 import numpy as np
 import math
@@ -44,13 +51,17 @@ import scipy.constants   as konst
 from time import perf_counter
 import Ising2D
 
-# Graphing. Love this. 
-import pyqtgraph as pg
-
+# 07-Dec-26
+class Model(Enum):
+    ISING = auto()
+    LIFE  = auto()
 
 class Explorer(QMainWindow):
     def __init__(self):
         super().__init__()
+        
+        self.activeModel = Model.ISING
+        
         # setup initial starting parameters. 
         self.latticeDim = 100
         self.sweep      = 0
@@ -141,7 +152,7 @@ class Explorer(QMainWindow):
         self.debugAction = QAction("Internal Debug", self)
         self.debugAction.setCheckable(True)
 
-        self.isingAction = QAction("Ising Model", self)
+        self.isingAction = QAction("Active Model", self)
         self.isingAction.setCheckable(True)
 
         self.testGroup = QActionGroup(self)
@@ -488,8 +499,10 @@ class Explorer(QMainWindow):
         """
         if self.debugMode:
             self.TestImage()
-        else:
+        elif self.activeModel == Model.ISING:
             self.IsingSimulation()
+        elif self.activeModel == Model.LIFE:
+            self.LifeSimulation()
 
     def Run(self):
         self.timer.start()
@@ -583,7 +596,6 @@ class Explorer(QMainWindow):
             f"Initialized {n} x {n} lattice: {config}"
             )
 
-
     def selectTest(self, action):
         """
         Test or actual model.
@@ -614,6 +626,11 @@ class Explorer(QMainWindow):
 
         self.sweep += 1
 
+    def LifeSimulation(self):
+        """
+        Run the Game of Life simulation
+        """
+        pass
 
     def selectModel(self, action):
         """
@@ -624,11 +641,11 @@ class Explorer(QMainWindow):
         self.Halt()
         
         if action == self.modelIsingAction:
-            print("Ising model selected")
+            self.activeModel = Model.ISING
             self.modelStack.setCurrentWidget(self.IsingControlsGB)
 
         elif action == self.modelLifeAction:
-            print("Game of Life selected")
+            self.activeModel = Model.LIFE
             self.modelStack.setCurrentWidget(self.LifeControlsGB)
         
     def TestImage(self):
