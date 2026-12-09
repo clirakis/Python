@@ -57,7 +57,7 @@ import Ising2D
 # enable the ability to find other models.
 base = Path(__file__).resolve().parent.parent
 tmp = str(base/"GameOfLife")
-print("DEBUG: ", tmp)
+
 sys.path.insert(0, str(base/"QtGameOfLife"))
 
 #import Game of life
@@ -324,7 +324,16 @@ class Explorer(QMainWindow):
         timingLayout.addWidget(self.intervalLabel)
         timingLayout.addWidget(intervalSlider)
 
-        #controlLayout.addWidget(timingGroup)
+
+        # Number of simulation steps per displayed frame.
+        self.stepsPerFrame = QSpinBox()
+        self.stepsPerFrame.setRange(1, 1000)
+        self.stepsPerFrame.setValue(1)
+        self.stepsPerFrame.setKeyboardTracking(False)
+        
+        timingLayout.addWidget(QLabel("Steps per frame"))
+        timingLayout.addWidget(self.stepsPerFrame)
+
         return timingGroup
         
 
@@ -740,8 +749,10 @@ class Explorer(QMainWindow):
         """
         insert actual simulation image. 
         """
-        self.ising.MetropolisSweep()
-        self.sweep += 1
+        steps = self.stepsPerFrame.value()
+        for i in range(steps):
+            self.ising.MetropolisSweep()
+        self.sweep += steps
         self.DisplayIsing()
 
     def DisplayIsing(self, autoRange=False):
@@ -768,8 +779,16 @@ class Explorer(QMainWindow):
         """
         Run the Game of Life simulation
         """
-        self.life.step()
+        previous = self.life.lattice.copy()
+        
+        steps = self.stepsPerFrame.value()
+        for i in range(steps):
+            self.life.step()
         self.DisplayLife()
+
+        if np.array_equal(previous, self.life.lattice):
+            self.Halt()
+            self.statusBar().showMessage("Conway Static configuration reached")
 
     def selectModel(self, action):
         """
