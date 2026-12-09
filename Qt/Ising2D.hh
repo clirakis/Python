@@ -183,8 +183,8 @@ private:
     double   fT;
     double   fh;           /**< Magnetic field       */
     uint32_t fN;           /**< Square lattice side  */
-    Array2D  *fSpins;      /**< Stored spins         */
-    Array2D  *fSpins_save; /**< local copy of stored spins. */
+    Array2D<int32_t>  *fSpins;      /**< Stored spins         */
+    Array2D<int32_t>  *fSpins_save; /**< local copy of stored spins. */
 
     /* useful pre-compute */
     std::vector<size_t>   fNext;  /**< pre-defined pointers for neighborhood */

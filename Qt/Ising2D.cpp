@@ -21,6 +21,7 @@ using namespace std;
 #include <string>
 #include <cmath>
 #include <algorithm> // for vector operations. 
+#include <numeric>
 
 // Local Includes.
 #include "Ising2D.hh"
@@ -58,8 +59,8 @@ Ising2D::Ising2D (double Jin, double Tin, uint32_t Nin) : fRng(12345),
     fN = Nin;
 
     /* Allocate the matricies */
-    fSpins = new Array2D(fN);
-    fSpins_save = new Array2D(fN);
+    fSpins = new Array2D<int32_t>(fN);
+    fSpins_save = new Array2D<int32_t>(fN);
     //fRng(12345); /* FIXME with better seed. */
 
     /* Precalc all indicies, should save some speed. */

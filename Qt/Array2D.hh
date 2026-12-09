@@ -32,15 +32,18 @@
 #include <algorithm>
 #include <stdint.h>
 #include <cstddef>
+#include <numeric> 
 
 
 /**
  * @class Array2D 
  * @brief Class encapsulating the construction and management of a 2D array
+ * @param T - underlying data type
  * 
  * Expands on std template vector. This is used with the Ising model
  * and the 2D array or grid is NxN in size. It is also only int32_t. 
  */
+template <typename T> 
 class Array2D {
 public:
     /**
@@ -51,19 +54,20 @@ public:
      *   fN    - the dimension of the square
      *   fData - the vector of n^2 size
      */
-    explicit Array2D(std::size_t n) : fN(n), fData(n * n, 1) { }
+    explicit Array2D(std::size_t n, T value = T{1}) : fN(n), fData(n * n, value) { }
+
 
     /**
      * @brief Allows bracketed readable access in a 2D way to 
      *        the vector array. 
      * @return int32_t element at location (i,j)
      */
-    inline int32_t& operator()(std::size_t i, std::size_t j)
+    inline T& operator()(std::size_t i, std::size_t j)
     {
         return fData[i * fN + j];
     }
 
-    inline const int32_t& operator()(std::size_t i, std::size_t j) const
+    inline const T&& operator()(std::size_t i, std::size_t j) const
     {
         return fData[i * fN + j];
     }
@@ -77,7 +81,7 @@ public:
      * @brief Global set the entire matrix to a value. 
      * @param value - int32_t value to preset the matrix to. 
      */
-    inline void Set(int32_t value) 
+    inline void Set(T value) 
 	{
 	    std::fill(fData.begin(), fData.end(), value);
 	}
@@ -87,14 +91,14 @@ public:
      * @return int32_t pointer to Data. 
      * read only
      */
-    inline const int32_t* Data(void) const {return fData.data();};
+    inline const T* Data(void) const {return fData.data();};
 
     /**
      * @brief Access to the full array for python usage. 
      * @return int32_t pointer to Data. 
      * read/write
      */
-    inline int32_t* Data(void) {return fData.data();};
+    inline T* Data(void) {return fData.data();};
 
     /**
      * @brief calculate the mean of the entire array. 
@@ -118,7 +122,7 @@ private:
     /**
      * int32_t vector of the data. 
      */
-    std::vector <int32_t> fData;
+    std::vector <T> fData;
 
 };
 #endif
