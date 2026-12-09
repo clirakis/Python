@@ -719,14 +719,7 @@ class Explorer(QMainWindow):
             data[:, start:start + width] = -1
 
         self.ising.SetLattice(data)
-        
-        self.imageView.setImage(
-            data,
-            autoRange=True,
-            autoLevels=False,
-            levels=(-1, 1)
-            )
-
+        self.DisplayIsing(autoRange=True)
         self.statusBar().showMessage(
             f"Initialized {n} x {n} lattice: {config}"
             )
@@ -736,31 +729,40 @@ class Explorer(QMainWindow):
         Test or actual model.
         """
         self.debugMode = (action == self.debugAction)
-        if(self.debugMode):
+        if self.debugMode:
             self.simLabel.setText("Test Pattern")
-        else:
+        elif self.activeModel == Model.ISING:
             self.simLabel.setText("Ising Simulation")
-
+        elif self.activeModel == Model.LIFE:
+            self.simLabel.setText("Game of Life")
 
     def IsingSimulation(self):
         """
         insert actual simulation image. 
         """
         self.ising.MetropolisSweep()
+        self.sweep += 1
+        self.DisplayIsing()
+
+    def DisplayIsing(self, autoRange=False):
+        """
+        @brief Display the current Ising model state.
+        """
         lattice = self.ising.get_lattice()
+        
         self.imageView.setImage(
             lattice,
+            autoRange=autoRange,
             autoLevels=False,
             levels=(-1, 1)
             )
-        # Update labels in status bar.
+        
         magnetization = self.ising.Magnetization()
         energy = self.ising.EnergyPerSpin()
+        
         self.sweepLabel.setText(f"Sweep: {self.sweep}")
         self.magLabel.setText(f"M: {magnetization:.4f}")
         self.energyLabel.setText(f"E/N: {energy:.4f}")
-
-        self.sweep += 1
 
     def LifeSimulation(self):
         """
@@ -780,10 +782,12 @@ class Explorer(QMainWindow):
         if action == self.modelIsingAction:
             self.activeModel = Model.ISING
             self.modelStack.setCurrentWidget(self.IsingControlsGB)
+            self.DisplayIsing(autoRange=True)
 
         elif action == self.modelLifeAction:
             self.activeModel = Model.LIFE
             self.modelStack.setCurrentWidget(self.LifeControlsGB)
+            self.DisplayLife(autoRange=True)
 
         self.selectTest(self.testGroup.checkedAction())
         
