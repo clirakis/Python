@@ -100,6 +100,22 @@ class Explorer(QMainWindow):
         # test data
         self.TestImage()
 
+        # setup ROI for Ising model.
+        self.localFieldROI = pg.RectROI(
+            [10, 10],
+            [20, 20],
+            pen=pg.mkPen('y', width=2),
+            movable=True
+            )
+
+        self.imageView.addItem(self.localFieldROI)
+
+        self.localFieldROI.sigRegionChangeFinished.connect(
+            self.LocalFieldRegionChanged
+            )
+
+        #self.localFieldROI.hide()
+
         # setup timer
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.UpdateImage)
@@ -476,6 +492,27 @@ class Explorer(QMainWindow):
         controlLayout.addWidget(self.lifeInitialGroup)
         
         return LifeControlsGB
+
+    def LocalFieldRegionChanged(self):
+        """
+        @brief callback for changing ROI in ISING model. 
+        """
+        pos  = self.localFieldROI.pos()
+        size = self.localFieldROI.size()
+        
+        n = int(self.latticeSize.value())
+
+        j0 = max(0, int(math.floor(pos.x())))
+        i0 = max(0, int(math.floor(pos.y())))
+
+        j1 = min(n, int(math.ceil(pos.x() + size.x())))
+        i1 = min(n, int(math.ceil(pos.y() + size.y())))
+
+        print(f"Rows:    {i0} to {i1}")
+        print(f"Columns: {j0} to {j1}")
+
+        
+# =======================================================================
 
     def CreateLifeInitialConditionsGroup(self):
         """

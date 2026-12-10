@@ -168,6 +168,43 @@ public:
     double ColumnMean(size_t col);
 
     /**
+     * Turn local field perturbations on and off. 
+     */
+    inline void EnableLocalField(bool enable)
+	{
+	    fLocalFieldEnabled = enable;
+	}
+
+    inline bool IsLocalFieldEnabled() const
+	{
+	    return fLocalFieldEnabled;
+	}
+    /**
+     * @brief Set the local magnetic field at lattice site i,j.
+     */
+    inline void SetLocalField(size_t i, size_t j, double val)
+	{
+	    (*fLocalField)(i,j) = val;
+	}
+
+    /**
+     * @brief Return the local magnetic field at lattice site i,j.
+     */
+    inline double GetLocalField(size_t i, size_t j) const
+	{
+	    return (*fLocalField)(i,j);
+	}
+
+    /**
+     * @brief Clear all local magnetic field perturbations.
+     */
+    inline void ClearLocalField(void)
+	{
+	    fLocalField->Set(0.0);
+	}
+
+
+    /**
      * @brief print out class elements (not the lattice.)
      */
     friend std::ostream& operator<<(std::ostream &os, const Ising2D &in);
@@ -176,20 +213,21 @@ private:
 
     int32_t NeighborhoodSum(size_t i,size_t j);
 
-    double   fJ;       // Spin-Spin coupling strength eV
+    double   fJ;            /**< Spin-Spin coupling strength eV */
+    bool     fLocalFieldEnabled; /**< Turn local field on and off. */
     /**
      *  Reduced Temperature but k_B T/J 
      */
     double   fT;
-    double   fh;           /**< Magnetic field       */
-    uint32_t fN;           /**< Square lattice side  */
+    double   fh;                    /**< Magnetic field       */
+    uint32_t fN;                    /**< Square lattice side  */
     Array2D<int32_t>  *fSpins;      /**< Stored spins         */
     Array2D<int32_t>  *fSpins_save; /**< local copy of stored spins. */
+    Array2D<double>   *fLocalField; /**< introduction of a local field. */
 
     /* useful pre-compute */
     std::vector<size_t>   fNext;  /**< pre-defined pointers for neighborhood */
     std::vector<size_t>   fPrev;  /**< pre-defined pointers for neighborhood */
-
 
     /*! Random number generator */
     std::mt19937                           fRng;
@@ -198,5 +236,14 @@ private:
     /*! Uniform integer distribution from {0:N-1} */
     std::uniform_int_distribution<int>     fIndex;
 
+
+   /**
+    * @brief Calculate the effective magnetic field at site i,j.
+    */
+    inline double EffectiveField(size_t i, size_t j) const
+	{
+	    return fh + (fLocalFieldEnabled ?
+			 (*fLocalField)(i,j) : 0.0);
+	}
 };
 #endif

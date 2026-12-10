@@ -1,3 +1,9 @@
+/*
+ * Compile with: 
+ * g++ -std=c++17 -Wall -Wextra TestArray2D.cpp -o TestArray2D
+ * ./TestArray2D
+ */
+
 #include <iostream>
 #include <cassert>
 #include "Array2D.hh"

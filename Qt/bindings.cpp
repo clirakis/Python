@@ -32,6 +32,11 @@ PYBIND11_MODULE(Ising2D, m) {
 	.def("Magnetization", &Ising2D::Magnetization)
 	.def("Temperature", &Ising2D::Temperature)
 	.def("Spin<uint8_t, uint8_t>", &Ising2D::Spin)
+	.def("EnableLocalField", &Ising2D::EnableLocalField)
+	.def("IsLocalFieldEnabled", &Ising2D::IsLocalFieldEnabled)
+	.def("SetLocalField", &Ising2D::SetLocalField)
+	.def("GetLocalField", &Ising2D::GetLocalField)
+	.def("ClearLocalField", &Ising2D::ClearLocalField)
 	.def("SetLattice",
 	     [](Ising2D& self,
 		py::array_t<int32_t,

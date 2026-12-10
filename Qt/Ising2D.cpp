@@ -57,10 +57,14 @@ Ising2D::Ising2D (double Jin, double Tin, uint32_t Nin) : fRng(12345),
     fT = Tin;
     fh = 0.0;
     fN = Nin;
+    fLocalFieldEnabled = false;
 
     /* Allocate the matricies */
     fSpins = new Array2D<int32_t>(fN);
     fSpins_save = new Array2D<int32_t>(fN);
+    fLocalField = new Array2D<double>(fN);
+    fLocalField->Set(0.0);
+
     //fRng(12345); /* FIXME with better seed. */
 
     /* Precalc all indicies, should save some speed. */
@@ -97,6 +101,7 @@ Ising2D::~Ising2D ()
 {
     delete fSpins;
     delete fSpins_save;
+    delete fLocalField;
 }
 
 /**
@@ -171,6 +176,38 @@ void Ising2D::FlipSpin(size_t i, size_t j)
     }
 }
 
+
+/**
+ ******************************************************************
+ *
+ * Function Name : NeighborhoodSum
+ *
+ * Description : look in the immediate neighborhood of index (i,j)
+ *               and return the sum. 
+ *
+ * Inputs : i - row, j - column
+ *
+ * Returns : Sum of the 4 nearest neighbors.
+ *
+ * Error Conditions : None
+ * 
+ * Unit Tested on: 29-Nov-26
+ *
+ * Unit Tested by: CBL
+ *
+ *
+ *******************************************************************
+ */
+int32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
+{
+    return (
+	(*fSpins)(fNext[i],j) +
+	(*fSpins)(fPrev[i], j) +
+	(*fSpins)(i, fNext[j]) +
+	(*fSpins)(i, fPrev[j])
+	);
+}
+
 /**
  ******************************************************************
  *
@@ -209,45 +246,15 @@ void Ising2D::MetropolisSweep(void)
     {
 	i = fIndex(fRng);
 	j = fIndex(fRng);
+
 	nSum = NeighborhoodSum(i,j);
-	dE = 2.0 * (*fSpins)(i,j) * (fJ * (double)nSum + fh);
+	dE = 2.0 * (*fSpins)(i,j) * (fJ * (double)nSum +  EffectiveField(i,j));
 	if ((dE<0.0) || 
 	    ((fT>0.0) && (fUniform(fRng) < exp(-dE/fT))))
 	{
 	    (*fSpins)(i,j) *= -1;
 	}
     }
-}
-
-/**
- ******************************************************************
- *
- * Function Name : NeighborhoodSum
- *
- * Description : look in the immediate neighborhood of index (i,j)
- *               and return the sum. 
- *
- * Inputs : i - row, j - column
- *
- * Returns : Sum of the 4 nearest neighbors.
- *
- * Error Conditions : None
- * 
- * Unit Tested on: 29-Nov-26
- *
- * Unit Tested by: CBL
- *
- *
- *******************************************************************
- */
-int32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
-{
-    return (
-	(*fSpins)(fNext[i],j) +
-	(*fSpins)(fPrev[i], j) +
-	(*fSpins)(i, fNext[j]) +
-	(*fSpins)(i, fPrev[j])
-	);
 }
 
 /**
@@ -283,7 +290,7 @@ double Ising2D::EnergyPerSpin(void)
 	    s = (*fSpins)(i,j);
 	    neighbors = (*fSpins)(fNext[i],j) + (*fSpins)(i,fNext[j]);
 	    E -= fJ * s * (double) neighbors;
-	    E -= fh*s;
+	    E -= EffectiveField(i,j)*s;
 	    
 	}
     }
