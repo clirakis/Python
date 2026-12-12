@@ -36,6 +36,7 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QPushButton,
     QStackedWidget,
+    QCheckBox,
     )
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QAction, QActionGroup, QKeySequence
@@ -52,16 +53,20 @@ import numpy as np
 import math
 import scipy.constants   as konst
 from time import perf_counter
-import Ising2D
 
 # enable the ability to find other models.
 base = Path(__file__).resolve().parent.parent
 tmp = str(base/"GameOfLife")
-
 sys.path.insert(0, str(base/"QtGameOfLife"))
+
+
 
 #import Game of life
 from GameOfLife import GameOfLife
+#
+# Ising model.
+#
+import Ising2D
 
 # 07-Dec-26
 class Model(Enum):
@@ -114,7 +119,8 @@ class Explorer(QMainWindow):
             self.LocalFieldRegionChanged
             )
 
-        #self.localFieldROI.hide()
+        # May want to change this and put it on a menu selection
+        self.localFieldROI.hide()
 
         # setup timer
         self.timer = QTimer(self)
@@ -407,10 +413,20 @@ class Explorer(QMainWindow):
         field.setDecimals(3)
         field.setSingleStep(0.01)
         field.setValue(self.ising.GetH())
+
+        # Local perterbation by magnetic field
+        self.localFieldEnable = QCheckBox("Enable local field")
+        self.localFieldEnable.setChecked(False)
+
+        self.localFieldEnable.toggled.connect(
+            self.LocalFieldEnableChanged
+            )
+
         
         layout.addRow("Temperature (T)", temperature)
         layout.addRow("Coupling (J)", coupling)
         layout.addRow("External field (h)", field)
+        layout.addRow(self.localFieldEnable)        
 
         # connect the callbacks for the physics properties.
         temperature.valueChanged.connect(self.SetTemperature)
@@ -493,9 +509,21 @@ class Explorer(QMainWindow):
         
         return LifeControlsGB
 
+    def LocalFieldEnableChanged(self, enabled):
+        """
+        @brief Enable or disable the local magnetic field.
+        """
+        if enabled:
+            self.LocalFieldRegionChanged()
+            
+        self.ising.EnableLocalField(enabled)
+        self.localFieldROI.setVisible(enabled)
+
     def LocalFieldRegionChanged(self):
         """
-        @brief callback for changing ROI in ISING model. 
+        @brief callback for changing ROI in ISING model.
+        This callback is invoked after the local field selection is
+        complete. 
         """
         pos  = self.localFieldROI.pos()
         size = self.localFieldROI.size()
@@ -508,10 +536,20 @@ class Explorer(QMainWindow):
         j1 = min(n, int(math.ceil(pos.x() + size.x())))
         i1 = min(n, int(math.ceil(pos.y() + size.y())))
 
+        # put this into the C model. 
+        self.ising.ClearLocalField()
+
+        b = 1.0  # Temporary local field strength
+
+        for i in range(i0, i1):
+            for j in range(j0, j1):
+                self.ising.SetLocalField(i, j, b)
+
+
         print(f"Rows:    {i0} to {i1}")
         print(f"Columns: {j0} to {j1}")
 
-        
+       
 # =======================================================================
 
     def CreateLifeInitialConditionsGroup(self):
