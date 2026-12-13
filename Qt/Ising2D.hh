@@ -35,6 +35,9 @@ public:
      */
     const double kCharge    = 1.602176634e-19; /* eV */
     const double kBoltzmann = 1.380649e-23;    /* J/K */
+    // Temperature expressed in energy units.
+    // Boltzmann constant k_B is set to unity.
+    const double k_B        = 1.0;  /* For the model's sake. */
 
     /**
      * @brief constructor for 2D Ising class. 
@@ -96,7 +99,7 @@ public:
     /**
      * @brief Flip the spin at lattice location i,j
      */
-    void FlipSpin(size_t i, size_t j);
+    inline void FlipSpin(size_t i, size_t j) {(*fSpins)(i,j) *= -1;};
 
     /**
      * @brief calculate the overall Magnetization of the bulk.

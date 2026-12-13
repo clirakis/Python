@@ -32,6 +32,7 @@ PYBIND11_MODULE(Ising2D, m) {
 	.def("Magnetization", &Ising2D::Magnetization)
 	.def("Temperature", &Ising2D::Temperature)
 	.def("Spin<uint8_t, uint8_t>", &Ising2D::Spin)
+	.def("FlipSpin", &Ising2D::FlipSpin)
 	.def("EnableLocalField", &Ising2D::EnableLocalField)
 	.def("IsLocalFieldEnabled", &Ising2D::IsLocalFieldEnabled)
 	.def("SetLocalField", &Ising2D::SetLocalField)

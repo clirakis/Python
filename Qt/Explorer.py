@@ -37,6 +37,9 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QStackedWidget,
     QCheckBox,
+    QDialog,
+    QTextBrowser,
+    QDialogButtonBox,
     )
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QAction, QActionGroup, QKeySequence
@@ -105,7 +108,7 @@ class Explorer(QMainWindow):
         # test data
         self.TestImage()
 
-        # setup ROI for Ising model.
+        # setup ROI for Ising model. -------------------------------
         self.localFieldROI = pg.RectROI(
             [10, 10],
             [20, 20],
@@ -122,6 +125,12 @@ class Explorer(QMainWindow):
         # May want to change this and put it on a menu selection
         self.localFieldROI.hide()
 
+        # Setup the ability to change a local domain using the mouse
+        self.imageView.getView().scene().sigMouseClicked.connect(
+            self.LatticeClicked
+            )
+
+        # FINAL SETUP -----------------------------------------------
         # setup timer
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.UpdateImage)
@@ -216,6 +225,13 @@ class Explorer(QMainWindow):
         simulation_menu.addSeparator()
         simulation_menu.addAction(self.debugAction)
         simulation_menu.addAction(self.isingAction)
+
+        # help Menu -------------------------------------
+        help_action = QAction("Model reference    ", self)
+        help_action.setShortcut("F1")
+        help_action.triggered.connect(self.ShowHelp)
+
+        help_menu.addAction(help_action)
 
     def CreateStatusBar(self):
         """
@@ -733,7 +749,9 @@ class Explorer(QMainWindow):
         self.energyLabel.setText(
             f"Density: {self.life.density():.4f}"
             )
-    
+
+
+    # ===================== Model independent. ==================
     def UpdateImage(self):
         """
         @brief Update the synthetic lattice display.
@@ -836,6 +854,41 @@ class Explorer(QMainWindow):
             f"Initialized {n} x {n} lattice: {config}"
             )
 
+    def LatticeClicked(self, event):
+        """
+        @brief Handle mouse clicks on individual lattice sites.
+        """
+        if self.timer.isActive():
+            return
+
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+
+        if event.isAccepted():
+            return
+
+        imageItem = self.imageView.getImageItem()
+        
+        pos = imageItem.mapFromScene(event.scenePos())
+
+        i = math.floor(pos.y())
+        j = math.floor(pos.x())
+
+        # DEBUG
+        #print(f"Selected lattice site: ({i}, {j})")
+        if self.activeModel == Model.LIFE:
+            n = self.life.n
+
+            if 0 <= i < n and 0 <= j < n:
+                self.life.lattice[i, j] ^= 1
+                self.DisplayLife()
+        elif self.activeModel == Model.ISING:
+            n = self.latticeSize.value()
+
+            if 0 <= i < n and 0 <= j < n:
+                self.ising.FlipSpin(i, j)
+                self.DisplayIsing()
+        
     def selectTest(self, action):
         """
         Test or actual model.
@@ -933,7 +986,78 @@ class Explorer(QMainWindow):
             autoHistogramRange=False
             )
         
+    def ShowHelp(self):
+        """
+        @brief Display the model reference documentation.
+        """
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Physics Explorer - Reference")
+        dialog.resize(650, 500)
 
+        layout = QVBoxLayout(dialog)
+        
+        browser = QTextBrowser()
+        browser.setHtml(self.IsingHelpText())
+        layout.addWidget(browser)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Close
+            )
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+
+        dialog.exec()
+
+    def IsingHelpText(self):
+        """
+        @brief Reference material for the Ising model.
+        """
+        return """
+        <h1>Two-dimensional Ising Model</h1>
+
+        <p>A square lattice of interacting spins,
+        each having a value of +1 or -1.</p>
+
+        <h2>Units and conventions</h2>
+
+        <p>Boltzmann's constant is set to unity
+        (k<sub>B</sub> = 1). Temperature and magnetic
+        field parameters are expressed in energy units.</p>
+
+        <table cellpadding="5" cellspacing="0" border="1">
+        <tr><th>Parameter</th><th>Description</th></tr>
+        <tr><td>J</td><td>Nearest-neighbor coupling energy</td></tr>
+        <tr><td>T</td><td>Temperature in energy units</td></tr>
+        <tr><td>h</td><td>Global magnetic field energy</td></tr>
+        <tr><td>b</td><td>Local magnetic field energy</td></tr>
+        <tr><td>N</td><td>Total number of lattice sites</td></tr>
+        <tr><td>M</td><td>Mean magnetization per spin</td></tr>
+        <tr><td>E/N</td><td>Energy per spin</td></tr>
+        </table>
+
+        <h2>Critical temperature</h2>
+
+        <p>For the infinite square lattice with positive J
+        and zero applied field:</p>
+
+        <p>T<sub>c</sub> = 2J / ln(1 + sqrt(2))
+        &asymp; 2.269185 J</p>
+
+        <h2>Simulation time</h2>
+
+        <p>One Monte Carlo sweep consists of N attempted
+        spin updates. Sweeps are algorithmic time units,
+        not physical seconds.</p>
+
+        <h2>Local magnetic field</h2>
+
+        <p>The rectangular region of interest (ROI)
+        defines the lattice sites subjected to an
+        additional magnetic field b.</p>
+
+        <p>The effective applied field inside the ROI
+        is h + b. Outside the ROI it is h.</p>
+        """
 
 if __name__ == "__main__":
     # Initialize the application and start the event loop.

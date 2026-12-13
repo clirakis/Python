@@ -144,38 +144,6 @@ void Ising2D::Reset(void)
     }
 }
 
-/**
- ******************************************************************
- *
- * Function Name : FlipSpin
- *
- * Description : Flip the spin at lattice location i,j
- *
- * Inputs : i - Row, j - column
- *
- * Returns : None
- *
- * Error Conditions : None
- * 
- * Unit Tested on: 29-Nov-26
- *
- * Unit Tested by: CBL
- *
- *
- *******************************************************************
- */
-void Ising2D::FlipSpin(size_t i, size_t j)
-{
-    if ((*fSpins)(i,j)<0)
-    {
-	(*fSpins)(i,j) = 1;
-    }
-    else
-    {
-	(*fSpins)(i,j) = -1;
-    }
-}
-
 
 /**
  ******************************************************************
@@ -218,6 +186,13 @@ int32_t Ising2D::NeighborhoodSum(size_t i,size_t j)
  *               The neighborhood sum can only take 4 values {-4, -2, 0, 2, 4}
  *               therefore the exp can be pre-calculated based on T
  *               and significantly speed up the algorithm. 
+ *
+ * Units convention:
+ *               k_B = 1, therefore the Metropolis acceptance
+ *               probability is exp(-deltaE / T).
+ * 
+ *               T, J, h and the local field b_ij are all
+ *               expressed in the same energy units.
  *
  * Inputs : None
  *
