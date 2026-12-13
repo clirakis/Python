@@ -232,13 +232,15 @@ class Explorer(QMainWindow):
         self.magLabel.setMinimumWidth(100)
         self.energyLabel = QLabel("E/N: 0.0000")
         self.energyLabel.setMinimumWidth(100)
+        self.roiLabel = QLabel("ROI: Off")
+        self.roiLabel.setMinimumWidth(130)
 
         status.addPermanentWidget(self.runLabel, stretch=0)
         status.addPermanentWidget(self.simLabel, stretch=0)
         status.addPermanentWidget(self.sweepLabel, stretch=0)
         status.addPermanentWidget(self.magLabel, stretch=0)
         status.addPermanentWidget(self.energyLabel, stretch=0)
-        
+        status.addPermanentWidget(self.roiLabel, stretch=0)        
         
     def CreateCentralWidget(self):
         """
@@ -422,11 +424,26 @@ class Explorer(QMainWindow):
             self.LocalFieldEnableChanged
             )
 
+        # permit changing the local magnetic field.
+        # Local magnetic field strength
+        self.localFieldStrength = QDoubleSpinBox()
+        self.localFieldStrength.setRange(-5.0, 5.0)
+        self.localFieldStrength.setDecimals(3)
+        self.localFieldStrength.setSingleStep(0.01)
+        self.localFieldStrength.setKeyboardTracking(False)
+        self.localFieldStrength.setValue(1.0)
+        self.localFieldStrength.setEnabled(False)
+
+        self.localFieldStrength.valueChanged.connect(
+            self.LocalFieldRegionChanged
+            )
+
         
         layout.addRow("Temperature (T)", temperature)
         layout.addRow("Coupling (J)", coupling)
         layout.addRow("External field (h)", field)
         layout.addRow(self.localFieldEnable)        
+        layout.addRow("Local field (b)", self.localFieldStrength)
 
         # connect the callbacks for the physics properties.
         temperature.valueChanged.connect(self.SetTemperature)
@@ -518,6 +535,9 @@ class Explorer(QMainWindow):
             
         self.ising.EnableLocalField(enabled)
         self.localFieldROI.setVisible(enabled)
+        self.localFieldStrength.setEnabled(enabled)
+        if not enabled:
+            self.roiLabel.setText("ROI: Off")
 
     def LocalFieldRegionChanged(self):
         """
@@ -539,15 +559,19 @@ class Explorer(QMainWindow):
         # put this into the C model. 
         self.ising.ClearLocalField()
 
-        b = 1.0  # Temporary local field strength
+        #b = 1.0  # Temporary local field strength
+        b = self.localFieldStrength.value()
 
         for i in range(i0, i1):
             for j in range(j0, j1):
                 self.ising.SetLocalField(i, j, b)
 
-
-        print(f"Rows:    {i0} to {i1}")
-        print(f"Columns: {j0} to {j1}")
+        # DeBUG
+        #print(f"Rows:    {i0} to {i1}")
+        #print(f"Columns: {j0} to {j1}")
+        width  = max(0, j1 - j0)
+        height = max(0, i1 - i0)
+        self.roiLabel.setText(f"ROI: {width} x {height}")
 
        
 # =======================================================================
@@ -773,6 +797,10 @@ class Explorer(QMainWindow):
         self.ising = Ising2D.Ising2D(J,T,self.latticeDim)
         self.ising.SetH(h)
         
+        self.LocalFieldEnableChanged(
+            self.localFieldEnable.isChecked()
+            )
+
         self.InitializeLattice()
 
     def InitializeLattice(self):
@@ -882,7 +910,11 @@ class Explorer(QMainWindow):
             self.activeModel = Model.LIFE
             self.modelStack.setCurrentWidget(self.LifeControlsGB)
             self.DisplayLife(autoRange=True)
-
+            
+        self.localFieldROI.setVisible(
+            self.activeModel == Model.ISING
+            and self.localFieldEnable.isChecked()
+            )
         self.selectTest(self.testGroup.checkedAction())
         
     def TestImage(self):
